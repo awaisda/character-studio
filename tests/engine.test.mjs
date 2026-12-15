@@ -152,3 +152,19 @@ test("outfit: cardigan + pants + no tie renders without NaN and differs from the
     assert.ok(!r.items.some((i) => i.id?.includes("tie")) && r.items.some((i) => i.id?.includes("pants")));
   }
 });
+
+test("scene: hair physics uses the character's own hair, whoever was drawn last", async () => {
+  const { createCharacter } = await import("../engine/character.js");
+  const { loadCharacter } = await import("../tools/character.mjs");
+  const make = (id) => { const { spec, palette } = loadCharacter(id); return createCharacter(spec, palette, { id }); };
+  const tip = (last, ...ids) => {
+    const s = createScene({ duration: 2, fps: 24 });
+    for (const id of ids) s.addCharacter(make(id), { seed: 3 }).key(id, "body.yaw", [[0, 0], [0.5, 60]]);
+    make(last).draw({});
+    return s.bake().physAt("mira", 0.6).hair("curtainC.5");
+  };
+  const own = tip("mira", "mira");
+  assert.ok(Math.hypot(...own) > 0.5);
+  assert.deepEqual(tip("sana", "mira"), own);
+  assert.deepEqual(tip("mira", "zara", "mira"), own);
+});

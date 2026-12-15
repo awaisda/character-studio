@@ -113,6 +113,7 @@ export function createScene({ duration = 10, fps = 24 } = {}) {
     /** Bake secondary motion (hair locks, jacket hem) for every character at 60 Hz. */
     bake() {
       for (const [id, c] of chars) {
+        c.character.setup({}); // makes this character's head tables active: lockRoots reads them
         const cache = new Map(), roots = lockRoots(), chains = {};
         for (const n in roots) { const ch = n.slice(0, n.lastIndexOf(".")); (chains[ch] ||= []).push(roots[n]); }
         // world space (inertial frame): hair chain points rigid with the head, the same chains on an upright head (gravity), body colliders
