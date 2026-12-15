@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- Character data has a schema and a check (`node tools/check.mjs`); wrong data stops with a message.
+- Breaking: head tables are in `characters/<id>/head.json`; `spec.hair.tables`, `spec.head.face`, `layers` and `proportions` are gone from `spec.json`.
+- New: a character from a filled form (`docs/character-form.md`, `tools/describe.mjs`); a character from a picture on Windows (`tools/build.ps1`).
+- Fixed: moving hair used another character's hair shape when several characters were loaded.
+- Fixed: sheets named garments and colours that were not drawn.
+
 ## 0.1.0 (2026-12-10)
 - Engine: math, two-bone IK with reach and bend limits, 60 Hz baked spring physics, pose schema with clamps, layered composer, DrawList builders and validator.
 - Zara rig: body, head (2.5D hull), anime eyes (clipped iris and pupil), 9 visemes, brows, blush and effects, layered hair with physics and shoulder collision, clothing (jacket, shirt, trousers, sneakers, watch, clip), 14 hand poses with five jointed fingers.
