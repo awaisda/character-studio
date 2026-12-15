@@ -1,8 +1,10 @@
 // Head vs reference: for front / side / back, the reference crop, our head at the same scale, and our outlines over the
 // reference (red). Row below: our head turning 0..180. Usage: node output/dev/parts/headref.mjs [out.svg]
-import { writeFileSync, readFileSync } from "node:fs";
-import { headParts, checkHead } from "../../../parts/head.js";
-const pal = JSON.parse(readFileSync("characters/zara/palette.json"));
+import { writeFileSync } from "node:fs";
+import { headParts, checkHead, useHead } from "../../../parts/head.js";
+import { loadCharacter } from "../../../tools/character.mjs";
+const { spec, palette: pal } = loadCharacter("zara");
+useHead(spec.head);
 checkHead(pal);
 let defs = "", n = 0;
 const draw = (items, outlineOnly = false) => items.map((it) => {

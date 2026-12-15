@@ -76,7 +76,8 @@ import { GESTURES, ACTIONS } from "../systems/gestures.js";
 import { SCHEMA } from "../engine/pose.js";
 import { SHAPE, SHAPE_KEYS, applyShape } from "../systems/body.js";
 
-const [spec, pal] = await Promise.all(["spec.json", "palette.json"].map((f) => fetch(`../characters/zara/${f}`, { cache: "no-store" }).then((r) => r.json())));
+const [spec, pal, head] = await Promise.all(["spec.json", "palette.json", "head.json"].map((f) => fetch(`../characters/zara/${f}`, { cache: "no-store" }).then((r) => r.json())));
+spec.head = head;
 const ID = "zara_001", LOOP = 20, $ = (id) => document.getElementById(id);
 const zara = createCharacter(spec, pal, { id: ID });
 const renderer = new DomRenderer($("stage"));

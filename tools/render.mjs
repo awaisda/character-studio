@@ -5,12 +5,14 @@ import { createCharacter } from "../engine/character.js";
 import { createScene, applyTimeline } from "../engine/scene.js";
 import { toSvg } from "../adapters/svg/svg.js";
 import { validateDrawList } from "../engine/drawlist.js";
+import { loadCharacter } from "./character.mjs";
 
 const [tlPath, out] = process.argv.slice(2);
 const every = +(process.argv.find((a) => a.startsWith("--every="))?.split("=")[1] ?? 1);
 const only = process.argv.find((a) => a.startsWith("--only="))?.split("=")[1]?.split(",").map(Number);
 const tl = JSON.parse(readFileSync(tlPath, "utf8"));
-const CHAR = process.env.CHAR || "zara", spec = JSON.parse(readFileSync(`characters/${CHAR}/spec.json`)), pal = JSON.parse(readFileSync(`characters/${CHAR}/palette.json`));
+const CHAR = process.env.CHAR || "zara";
+const { spec, palette: pal } = loadCharacter(CHAR);
 const cueFile = existsSync(`${out}/cues.edit.json`) ? `${out}/cues.edit.json` : `${out}/cues.json`;
 const cues = existsSync(cueFile) ? JSON.parse(readFileSync(cueFile, "utf8")).cues : [];
 mkdirSync(`${out}/svg`, { recursive: true });

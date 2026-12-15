@@ -1,10 +1,11 @@
 // Outfit line-up: zara + 3 spec.outfit variants at front and 3/4 (top row), cardigan+pants walk/sit frames (bottom row).
 // Usage: node output/dev/_outfits.mjs -> output/dev/outfits.svg (then python tools/shot.py output/dev/outfits.svg output/dev/outfits.png)
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { createCharacter } from "../../engine/character.js";
 import { createScene } from "../../engine/scene.js";
 import { toSvg } from "../../adapters/svg/svg.js";
-const spec = JSON.parse(readFileSync("characters/zara/spec.json")), pal = JSON.parse(readFileSync("characters/zara/palette.json"));
+import { loadCharacter } from "../../tools/character.mjs";
+const { spec, palette: pal } = loadCharacter("zara");
 const V = [null, { top: "shirt", skirtPattern: "plaid", socks: "ankle" }, { top: "cardigan", bottom: "pants" }, { top: "shirt", bottom: "pants", tie: false }];
 const mk = (o, i) => createCharacter(o ? { ...spec, outfit: o } : spec, pal, { id: `c${i}` });
 const cam = (cx, cy) => ({ camera: { x: 0, y: -330, zoom: 0.42, cx, cy } });

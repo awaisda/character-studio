@@ -3,13 +3,13 @@
 // head-driven tip velocity), overshoot % (swing past the settled state after the peak, vs the peak), settle time (s after the head
 // stops until the tip offset stays inside 10% of its peak, min 1 unit; turn and walk hold their end pose), peak tip offset, and % of frames with any hair point inside a body sphere
 // (deeper than its rest pose). Usage: node output/dev/hair/motionscore.mjs   (STATIC=1: offsets zero = old static hair)
-import { readFileSync } from "node:fs";
 import { createCharacter } from "../../../engine/character.js";
 import { createScene } from "../../../engine/scene.js";
 import { mv, rotY } from "../../../engine/math.js";
 import { hairColliders } from "../../../systems/hair.js";
+import { loadCharacter } from "../../../tools/character.mjs";
 
-const spec = JSON.parse(readFileSync("characters/zara/spec.json")), pal = JSON.parse(readFileSync("characters/zara/palette.json"));
+const { spec, palette: pal } = loadCharacter("zara");
 const STATIC = !!process.env.STATIC, HZ = 60, DUR = 4;
 const TIPS = ["curtainN", "curtainC", "curtainP", "side0", "side1", "side2", "side3"];
 const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.hypot(...a);

@@ -111,10 +111,10 @@ test("two characters with different shape sliders keep their own shape in one sc
   assert.equal(w1, w2, "drawing the other character in between must not change this one");
 });
 
-test("hair tables are per character (spec.hair.tables) and do not leak to others", async () => {
+test("hair tables are per character (head.json) and do not leak to others", async () => {
   const { createCharacter } = await import("../engine/character.js");
   const { spec, palette } = await import("./helpers.mjs");
-  const short = { ...spec, id: "short", hair: { ...spec.hair, tables: { curtain: [[-62, 0, -20, -20], [-50, 40, 20, -55], [-20, 61, 30, -64], [10, 63, 18, -66], [40, 58, -6, -60]] } } };
+  const short = { ...spec, id: "short", head: { ...spec.head, curtain: [[-62, 0, -20, -20], [-50, 40, 20, -55], [-20, 61, 30, -64], [10, 63, 18, -66], [40, 58, -6, -60]] } };
   const lowest = (c) => Math.max(...c.draw({}, {}).items.filter((i) => i.id.includes("hair.curtain")).flatMap((i) => (i.d.match(/-?\d+(\.\d+)?/g) || []).filter((_, k) => k % 2 === 1).map(Number)));
   const z = createCharacter(spec, palette), s = createCharacter(short, palette);
   const z1 = lowest(z), s1 = lowest(s), z2 = lowest(z);
@@ -122,11 +122,10 @@ test("hair tables are per character (spec.hair.tables) and do not leak to others
   assert.equal(z1, z2);
 });
 
-test("face shape is per character (spec.head.face) and does not leak to others", async () => {
+test("face shape is per character (head.json) and does not leak to others", async () => {
   const { createCharacter } = await import("../engine/character.js");
-  const { HEAD } = await import("../parts/head.js");
   const { spec, palette } = await import("./helpers.mjs");
-  const wide = { ...spec, id: "wide", head: { face: HEAD.map(([y, w, ...r]) => [y * 1.1, w * 1.15, ...r]) } };
+  const wide = { ...spec, id: "wide", head: { ...spec.head, face: spec.head.face.map(([y, w, ...r]) => [y * 1.1, w * 1.15, ...r]) } };
   const svg = (c) => JSON.stringify(c.draw({}, {}).items);
   const z = createCharacter(spec, palette), w = createCharacter(wide, palette);
   const z1 = svg(z), w1 = svg(w), z2 = svg(z);

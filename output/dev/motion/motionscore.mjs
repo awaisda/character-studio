@@ -4,14 +4,15 @@
 // ease% = share of motion starts/stops (raw gesture/action output) whose first/last frame speed is < 20% of the move's peak.
 // anticipation = opposite-direction travel of the main channel before the main move; overshoot = travel past the settle value.
 // cm assume Zara is 160 cm tall (ground to head top).
-import { writeFileSync, readFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { createCharacter } from "../../../engine/character.js";
 import { createScene } from "../../../engine/scene.js";
 import { skeleton, REST } from "../../../systems/body.js";
 import { GESTURES, ACTIONS } from "../../../systems/gestures.js";
 import { add, sub, mv, rotY, len, dot, norm } from "../../../engine/math.js";
+import { loadCharacter } from "../../../tools/character.mjs";
 
-const spec = JSON.parse(readFileSync("characters/zara/spec.json")), pal = JSON.parse(readFileSync("characters/zara/palette.json"));
+const { spec, palette: pal } = loadCharacter("zara");
 const FPS = 60, dt = 1 / FPS, AT = 0.1, DUR = 2.6;
 const deg = (a, b) => (Math.acos(Math.max(-1, Math.min(1, dot(norm(a), norm(b))))) * 180) / Math.PI;
 const ANGLE_KEYS = ["body.yaw", "body.twist", "body.lean", "body.leanFwd", "head.yaw", "head.pitch", "head.roll", "hand.L.roll", "hand.R.roll", "hand.L.bend", "hand.R.bend", "foot.L.pitch", "foot.R.pitch"];

@@ -1,12 +1,13 @@
 // Shoe proof sheet: left loafer at 4x from front, 3/4, side, back and top-ish (part only), plus full-body front / 3/4 / side at 1x.
 // usage: node output/dev/shoesproof.mjs -> output/dev/shoes.svg + shoes.png
-import { writeFileSync, readFileSync } from "node:fs";
+import { loadCharacter } from "../../tools/character.mjs";
+import { writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createCharacter } from "../../engine/character.js";
 import { toSvg } from "../../adapters/svg/svg.js";
 import { shoeShape } from "../../parts/shoe.js";
 import { smoothClosed, smoothOpen } from "../../engine/drawlist.js";
-const spec = JSON.parse(readFileSync("characters/zara/spec.json")), pal = JSON.parse(readFileSync("characters/zara/palette.json"));
+const { spec, palette: pal } = loadCharacter("zara");
 const CW = 380, CH = 300, BH = 640, W = CW * 5, H = CH + BH;
 const cells = [];
 [["front", 0, 35], ["3/4", 40, 39], ["side", 90, 16], ["back", 180, -35]].forEach(([, yaw, ax], i) => {

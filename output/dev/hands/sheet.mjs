@@ -1,13 +1,14 @@
 // Hand-pose sheet: every HAND_POSE_NAME (rows) x roll angles x front/side (columns), right hand only, each cell
 // framed on the hand's own bounding box. Usage: node output/dev/hands/sheet.mjs [tag] && python tools/shot.py output/dev/hands/sheet_<tag>.svg out.png 1
-import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync } from "node:fs";
 import { createCharacter } from "../../../engine/character.js";
 import { toSvg } from "../../../adapters/svg/svg.js";
 import { HAND_POSE_NAMES } from "../../../systems/hands.js";
+import { loadCharacter } from "../../../tools/character.mjs";
 
 const tag = process.argv[2] || "now", DIR = "output/dev/hands", CELLS = `${DIR}/cells_${tag}`;
 mkdirSync(CELLS, { recursive: true });
-const spec = JSON.parse(readFileSync("characters/zara/spec.json")), pal = JSON.parse(readFileSync("characters/zara/palette.json"));
+const { spec, palette: pal } = loadCharacter("zara");
 const COLS = [[0, -60], [0, 0], [0, 90], [-75, -60], [-75, 90]];
 const arm = { "arm.R.x": -40, "arm.R.y": 140, "arm.R.z": 30 };
 const S = 95, BW = 90 + 5 * S; // two blocks of 7 poses side by side (fits the 1280x720 shot viewport)

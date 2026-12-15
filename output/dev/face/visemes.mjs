@@ -1,11 +1,12 @@
 ﻿// Viseme row x yaw grid (head close-ups). Usage: node output/dev/face/visemes.mjs -> output/dev/face/visemes.svg
-import { writeFileSync, readFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { createCharacter } from "../../../engine/character.js";
 import { toSvg } from "../../../adapters/svg/svg.js";
 import { skeleton } from "../../../systems/body.js";
 import { defaultPose } from "../../../engine/pose.js";
 import { VISEMES, VISEME_NAMES } from "../../../systems/mouth.js";
-const spec = JSON.parse(readFileSync("characters/zara/spec.json")), pal = JSON.parse(readFileSync("characters/zara/palette.json"));
+import { loadCharacter } from "../../../tools/character.mjs";
+const { spec, palette: pal } = loadCharacter("zara");
 const c = createCharacter(spec, pal, { id: "z" });
 let body = "";
 [0, 30, 55].forEach((yaw, r) => VISEME_NAMES.forEach((v, i) => {

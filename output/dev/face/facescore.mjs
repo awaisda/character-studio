@@ -2,15 +2,16 @@
 // (193.5, 56.3)). The rig head at yaw 0 is rendered into the same 60x60 ref-px crop; both images get the SAME colour
 // thresholds and are compared (IoU) inside feature windows: eyes (dark lash/iris), brows (dark), mouth (darker than skin).
 // Usage: node output/dev/face/facescore.mjs && python tools/score.py output/dev/face/facescore.html
-import { writeFileSync, readFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { createCharacter } from "../../../engine/character.js";
 import { toSvg } from "../../../adapters/svg/svg.js";
 import { skeleton } from "../../../systems/body.js";
 import { defaultPose } from "../../../engine/pose.js";
 import { mv, add } from "../../../engine/math.js";
+import { loadCharacter } from "../../../tools/character.mjs";
 
 const K = 2.43, OX = 193.5, OY = 56.3, PX = 4; // canvas px per ref px (240 px canvas = 60 ref px)
-const spec = JSON.parse(readFileSync("characters/zara/spec.json")), pal = JSON.parse(readFileSync("characters/zara/palette.json"));
+const { spec, palette: pal } = loadCharacter("zara");
 const c = createCharacter(spec, pal, { id: "z" });
 const pose = { ...defaultPose(), ...JSON.parse(process.argv[2] || "{}") };
 const { Hm, center } = skeleton(pose).head, S = Math.hypot(Hm[0], Hm[3], Hm[6]);

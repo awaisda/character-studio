@@ -1,7 +1,7 @@
 // Motion test: every gesture/action rendered at 6 frames from the front and from 3/4 (yaw 40),
 // plus a numeric collision report (hands, fingers, elbows, forearms vs torso, skirt, head, thighs).
 // Usage: node output/dev/motiontest.mjs [dir]  -> output/dev/<dir>/<name>.svg + collisions.json (dir default mt)
-import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync } from "node:fs";
 import { createCharacter } from "../../engine/character.js";
 import { createScene } from "../../engine/scene.js";
 import { toSvg } from "../../adapters/svg/svg.js";
@@ -10,9 +10,9 @@ import { handBasis, fingerChains, resolvePose } from "../../systems/hands.js";
 import { shapedVolumes } from "../../systems/volumes.js";
 import { GESTURES, ACTIONS } from "../../systems/gestures.js";
 import { add, sub, mul, mv, lerp } from "../../engine/math.js";
+import { loadCharacter } from "../../tools/character.mjs";
 
-const spec = JSON.parse(readFileSync(`characters/${process.env.CHAR || "zara"}/spec.json`)); if (process.env.SHAPE) spec.shape = JSON.parse(process.env.SHAPE); // e.g. SHAPE='{"weight":1.5}'
-const pal = JSON.parse(readFileSync(`characters/${process.env.CHAR || "zara"}/palette.json`));
+const { spec, palette: pal } = loadCharacter(); if (process.env.SHAPE) spec.shape = JSON.parse(process.env.SHAPE); // e.g. SHAPE='{"weight":1.5}'
 const OUT = `output/dev/${process.argv[2] || "mt"}`; // separate folder per run so a review in progress is not overwritten
 mkdirSync(OUT, { recursive: true });
 const DUR = 3, T = [0.15, 0.5, 0.9, 1.3, 1.8, 2.5];

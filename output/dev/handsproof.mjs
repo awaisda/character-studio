@@ -1,13 +1,14 @@
 // Hand proof sheet: every pose at 4 views (palm, back, side, 3/4), ~150 px each, plus a full-body front.
 // usage: node output/dev/handsproof.mjs  -> output/dev/hands.svg + hands.png
-import { writeFileSync, readFileSync } from "node:fs";
+import { loadCharacter } from "../../tools/character.mjs";
+import { writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createCharacter } from "../../engine/character.js";
 import { toSvg } from "../../adapters/svg/svg.js";
 import { skeleton } from "../../systems/body.js";
 import { defaultPose } from "../../engine/pose.js";
 import { handBasis, HAND_POSE_NAMES } from "../../systems/hands.js";
-const spec = JSON.parse(readFileSync("characters/zara/spec.json")), pal = JSON.parse(readFileSync("characters/zara/palette.json"));
+const { spec, palette: pal } = loadCharacter("zara");
 const VIEWS = [["palm", -80], ["back", 100], ["side", 10], ["3/4", -35]], CELL = 170, X0 = 110;
 const L = [];
 HAND_POSE_NAMES.forEach((h, r) => VIEWS.forEach(([, roll], c) => {

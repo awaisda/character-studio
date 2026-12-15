@@ -1,14 +1,15 @@
 // Face stability: head close-ups over the yaw/pitch/roll range that gestures and idle produce.
 // Usage: node output/dev/facetest.mjs [dir] -> output/dev/<dir>/face.svg (render with tools/shot.py)
-import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync } from "node:fs";
 import { createCharacter } from "../../engine/character.js";
 import { toSvg } from "../../adapters/svg/svg.js";
 import { skeleton } from "../../systems/body.js";
 import { defaultPose } from "../../engine/pose.js";
 import { EXPRESSIONS } from "../../systems/expressions.js";
+import { loadCharacter } from "../../tools/character.mjs";
 
 const OUT = `output/dev/${process.argv[2] || "ft"}`; mkdirSync(OUT, { recursive: true });
-const spec = JSON.parse(readFileSync(`characters/${process.env.CHAR || "zara"}/spec.json`)), pal = JSON.parse(readFileSync(`characters/${process.env.CHAR || "zara"}/palette.json`));
+const { spec, palette: pal } = loadCharacter();
 const c = createCharacter(spec, pal, { id: "z" });
 const ROWS = [
   ["body yaw", [0, 15, 30, 45, 60, 90].map((v) => ({ "body.yaw": v }))],

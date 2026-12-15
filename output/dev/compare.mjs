@@ -1,8 +1,10 @@
 import { writeFileSync, readFileSync } from "node:fs";
 import { createCharacter } from "../../engine/character.js";
 import { toSvg } from "../../adapters/svg/svg.js";
+import { loadCharacter } from "../../tools/character.mjs";
 const dir = `characters/${process.env.CHAR || "zara"}`;
-const spec = JSON.parse(readFileSync(`${dir}/spec.json`)), pal = JSON.parse(readFileSync(`${dir}/palette.json`)), REF = JSON.parse(readFileSync(`${dir}/reference.json`));
+const { spec, palette: pal } = loadCharacter();
+const REF = JSON.parse(readFileSync(`${dir}/reference.json`));
 const relaxed = { "hand.L.pose": "relaxed", "hand.R.pose": "relaxed" };
 const views = [
   [{ ...relaxed, "arm.R.x": -70, "arm.R.y": 150, "arm.R.z": 30, "hand.R.pose": "open", "hand.R.roll": -60, "body.yaw": 10, "head.yaw": 5 }, 0],

@@ -7,27 +7,11 @@
 import { smoothPath } from "./curve.js";
 
 const D2R = Math.PI / 180;
-// [y, half-width, front z, back z, nose/lip ridge]: front from the front crop, z from the side crop
-// exported: systems/eyes.js derives its face surface from these rows (no copy to drift)
-export let HEAD = [
-  [-71, 0, -2, -2, 0], [-68, 14, 8, -16, 0], [-62, 26, 22, -30, 0], [-54, 33, 33, -39, 0], [-44, 37, 41, -44, 0], [-32, 38.5, 45.5, -46, 0],
-  [-20, 38, 47, -46, 0], [-10, 36.5, 46.5, -44, 0], [0, 35, 45, -40, 0], [8, 34, 44.5, -34, 0.4], [14, 33, 44.5, -26, 1.9], [14.5, 32.9, 44.5, -25.4, 2],
-  [17.3, 32.2, 44.5, -22, 3.4], [20, 31.6, 44.2, -17, 4.8], [20.5, 31.5, 44.2, -16, 5], [22.5, 31, 44, -12, 5.7], [23.8, 30.6, 44.1, -9.5, 6.1], [26.5, 29.8, 44.4, -4.2, 3.5],
-  [27.6, 29.5, 44.5, -2, 3.1], [29, 29.1, 44.4, -0, 2.5], [32.6, 28.2, 44, 5, 2.6], [34.1, 27, 44, 6.8, 2.7], [36, 25.4, 44, 9, 2.1], [39.1, 22.6, 44, 11.7, 1],
-  [40, 21.8, 44, 12.5, 1.2], [42.5, 18.8, 43.8, 14.7, 1.9], [44, 17, 43.6, 16, 1.3], [46.5, 13.2, 42.9, 18.8, 0.3], [48, 11, 42.5, 20.5, 0.2], [50.5, 6.5, 41, 26, 0],
-  [52, 3, 39, 33, 0], [52.6, 0, 37, 37, 0],
-];
-// hair crown shell: front width from the front crop, front/back from the side and back crops
-let CROWN = [
-  [-82, 0, -14, -14], [-78, 24, 4, -32], [-72, 38, 20, -44], [-64, 48, 36, -52], [-53, 56, 46, -58], [-40, 60.5, 51, -62.5],
-  [-28, 62, 52, -63], [-15, 63, 50, -64], [0, 62, 42, -65], [12, 58, 28, -64], [22, 52, 14, -61], [30, 40, 4, -58], [35, 22, -8, -54], [37, 0, -30, -30],
-]; // rounded bottom: the U edge seen from the back
-// score pass (headscore: hair IoU vs the reference masks): the crown was ~5% too wide and too far forward above the fringe
-for (const r of CROWN) { r[1] *= 0.95; if (r[0] >= -78 && r[0] <= -53) r[2] -= 3; }
-// long hair hanging behind the shoulders to the waist (side crop: straight back edge at z -67)
-let CURTAIN = [[-62, 0, -20, -20], [-50, 40, 20, -55], [-20, 61, 30, -64], [10, 63, 18, -66], [40, 60, -6, -67], [80, 57, -22, -67], [140, 60, -26, -66], [200, 70, -26, -64], [236, 66, -26, -62]];
-for (const r of CURTAIN) r[1] *= 0.95;
-const NECK = { y0: 34, y1: 78, z0: 10, z1: 6, rx: 14.5, rz: 15 };
+// The tables are data: characters/<id>/head.json, set by useHead before every draw (engine/character.js).
+// Row formats are in engine/schema.js (HEAD_TABLES), the measuring notes in docs/character-recipe.md.
+// HEAD is exported: systems/eyes.js derives its face surface from these rows (no copy to drift)
+export let HEAD;
+let CROWN, CURTAIN, NECK, FRINGE, SIDES, headNow = null;
 
 const lerp = (a, b, u) => a + (b - a) * u;
 function rowAt(tbl, y) {
@@ -73,33 +57,13 @@ function crownFront(x, y) {
   return { z: zm + (zf - zm) * c ** e, n: Math.atan2(Math.sign(x) * s / W, c / (zf - zm)) };
 }
 
-// [root x, tip x, tip y, half-width, sway]: side-swept fringe (front crop): the gap sits at x 6..20 where the reference
-// forehead shows (face-region overlay); locks left of it sweep out to the left, locks right of it to the right, uneven
-// pointed tips; locks over the eyes hang to y -9..-1 so the eye tops stay covered (reference); a thin long lock hangs from the gap toward the nose; the outermost locks end beside the outer eye corners
-// and swing out to the temples, so in profile they stay behind the eye; the last five are single wisps
-let FRINGE = [
-  [-50, -54, -2, 5, -1], [-40, -44, -6, 5, 1], [-32, -36, -12, 5, -1], [-25, -29, -4, 4.5, 1.2], [-18, -21, -13, 4.5, -1],
-  [-10, -12, -5, 4.5, 1], [2, -1, -9, 4, -1], [18, 27, -18, 4.5, 1.2], [24, 29, -5, 5, -1], [30, 35, -9, 5, 1.3],
-  [37, 43, -3, 5, -1], [43, 48, 3, 5, 1], [49, 53, -6, 4.5, -1.2],
-  [6, 4, 12, 1.8, -1.2], [-22, -24, -1, 1.6, 1.5], [21, 25, -3, 1.5, 1.4], [36, 42, 5, 1.4, -1.2], [-45, -49, 4, 1.4, 1],
-];
-// side locks framing the face, down in front of the shoulders: [[x, y, z] centre line], half-width
-let SIDE = [
-  { pts: [[-42, -30, 20], [-41, 0, 16], [-41, 35, 15], [-44, 75, 22], [-46, 115, 26], [-44, 152, 28]], w: 7.5 },
-  { pts: [[-53, -26, 6], [-54, 8, 0], [-55, 45, -4], [-57, 90, 2], [-56, 128, 12], [-53, 162, 18]], w: 8 },
-];
-const mirrorSides = () => [...SIDE, ...SIDE.map((l) => ({ pts: l.pts.map(([x, y, z]) => [-x * 0.97, y + 4, z]), w: l.w }))];
-let SIDES = mirrorSides();
-// per-character face shape: spec.head.face replaces HEAD (same row format); missing = default
-const HEAD0 = HEAD;
-export function useFace(t) { HEAD = t || HEAD0; }
-// per-character hairstyle: spec.hair.tables { crown, curtain, fringe, side } replaces these tables (same row formats); missing = default
-const HAIR0 = { crown: CROWN, curtain: CURTAIN, fringe: FRINGE, side: SIDE };
-let hairNow = HAIR0;
-export function useHair(t) {
-  const h = t ? { ...HAIR0, ...t } : HAIR0;
-  if (h.crown === hairNow.crown && h.curtain === hairNow.curtain && h.fringe === hairNow.fringe && h.side === hairNow.side) return;
-  hairNow = h; CROWN = h.crown; CURTAIN = h.curtain; FRINGE = h.fringe; SIDE = h.side; SIDES = mirrorSides(); CHAINS = null;
+// side locks frame the face on both sides: the right ones mirror the left ones
+const mirrorSides = (side) => [...side, ...side.map((l) => ({ pts: l.pts.map(([x, y, z]) => [-x * 0.97, y + 4, z]), w: l.w }))];
+/** Makes these head tables (head.json) the active ones. */
+export function useHead(h) {
+  if (!h) throw new Error("no head tables: load characters/<id>/head.json into spec.head (tools/character.mjs)");
+  if (h === headNow) return;
+  headNow = h; HEAD = h.face; CROWN = h.crown; CURTAIN = h.curtain; NECK = h.neck; FRINGE = h.fringe; SIDES = mirrorSides(h.side); CHAINS = null;
 }
 const fringePts = ([rx, tx, ty, , sway], i) => [0, 0.3, 0.6, 0.85, 1].map((t) => { const x = lerp(rx * 0.85, tx, t) + sway * Math.sin(Math.PI * t), y = lerp(-64, ty, t); return [x, y, crownFront(x, y).z + 0.6 + i * 0.01]; });
 const hash = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5; return s - Math.floor(s); };

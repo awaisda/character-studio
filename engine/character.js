@@ -3,7 +3,8 @@ import { mv, rotY, add } from "./math.js";
 import { Painter, smoothClosed, ellipsePts } from "./drawlist.js";
 import { clampPose, defaultPose } from "./pose.js";
 import { skeleton, REST, applyShape } from "../systems/body.js";
-import { useHair, useFace } from "../parts/head.js";
+import { dataErrors, assertData } from "./validate.js";
+import { useHead } from "../parts/head.js";
 import { drawClothing } from "../systems/clothing.js";
 import { drawHands } from "../systems/hands.js";
 import { drawHead, drawNeck } from "../systems/head.js";
@@ -15,6 +16,7 @@ import { lockRoots } from "../systems/hair.js";
 export const DEFAULT_CAMERA = { x: 0, y: -320, zoom: 1, cx: 640, cy: 360 };
 
 export function createCharacter(spec, palette, { id = spec.id } = {}) {
+  assertData(id, dataErrors(spec, palette));
   applyShape(spec.shape); // body sliders saved in spec.json ("shape"); missing keys = 1
   const pal = palette;
   // outfit options (spec.outfit object; an array there is only the text description): missing keys = school uniform
@@ -24,8 +26,7 @@ export function createCharacter(spec, palette, { id = spec.id } = {}) {
   function setup(pose, camera = DEFAULT_CAMERA) {
     // shape sliders are module state: re-apply this character's before each use, so several characters can share a scene
     applyShape(spec.shape);
-    useHair(spec.hair?.tables);
-    useFace(spec.head?.face);
+    useHead(spec.head);
     const p = { ...defaultPose(), ...pose };
     const corrections = clampPose(p);
     const skel = skeleton(p);

@@ -1,10 +1,11 @@
 // Close-ups of hands and feet in several poses/views, for checking defects
-import { writeFileSync, readFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { createCharacter } from "../../engine/character.js";
 import { skeleton } from "../../systems/body.js";
 import { defaultPose } from "../../engine/pose.js";
 import { toSvg } from "../../adapters/svg/svg.js";
-const spec = JSON.parse(readFileSync("characters/zara/spec.json")), pal = JSON.parse(readFileSync("characters/zara/palette.json"));
+import { loadCharacter } from "../../tools/character.mjs";
+const { spec, palette: pal } = loadCharacter("zara");
 const cells = [];
 const add = (label, extra, joint, zoom, i) => {
   const p = { ...defaultPose(), ...extra }, j = skeleton(p)[joint];

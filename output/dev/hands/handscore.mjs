@@ -2,15 +2,16 @@
 // 1) shape: front-view hand+forearm silhouette IoU vs the imgzara2 reference (pose as tools/bodyscore.mjs front view),
 //    raw and centroid-aligned, in a fixed crop of the height-normalised figure; writes diff_front_<tag>.png / diff_pair_<tag>.png here.
 // 2) validity: every HAND_POSE_NAME x rolls x views draws finite paths, and no two finger capsules interpenetrate (% clean).
-import { writeFileSync, readFileSync, copyFileSync } from "node:fs";
+import { writeFileSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createCharacter } from "../../../engine/character.js";
 import { toSvg } from "../../../adapters/svg/svg.js";
 import { HAND_POSE_NAMES, resolvePose, fingerChains } from "../../../systems/hands.js";
 import { sub, add, mul, dot } from "../../../engine/math.js";
+import { loadCharacter } from "../../../tools/character.mjs";
 
 const DIR = "output/dev/hands", tag = process.argv[2] || "now";
-const spec = JSON.parse(readFileSync("characters/zara/spec.json")), pal = JSON.parse(readFileSync("characters/zara/palette.json"));
+const { spec, palette: pal } = loadCharacter("zara");
 const front = { "hand.L.pose": "relaxed", "hand.R.pose": "open", "arm.R.x": -70, "arm.R.y": 150, "arm.R.z": 30, "hand.R.roll": -60, "body.yaw": 10, "head.yaw": 5 };
 const svg = toSvg([createCharacter(spec, pal, { id: "f" }).draw(front, { camera: { x: 0, y: -330, zoom: 0.9, cx: 640, cy: 370 } })], { background: "#ffffff" });
 

@@ -77,7 +77,8 @@ test("draw is deterministic", () => {
 });
 
 test("face opening clip never jumps to the back of the head near profile (walk t=1.3 spike)", async () => {
-  const { headParts } = await import("../parts/head.js");
+  const { headParts, useHead } = await import("../parts/head.js");
+  useHead(spec.head);
   let prev = null;
   for (let yaw = 80; yaw <= 100; yaw += 2) {
     const xs = headParts(yaw, palette).find((o) => o.id === "face").clip.match(/-?\d+(\.\d+)?/g).map(Number).filter((_, i) => i % 2 === 0);

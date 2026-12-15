@@ -2,14 +2,14 @@
 // corner lift against the intended direction (sign table below). Also blend smoothness, blink inside expressions, and with --grid
 // the placement check (yaw x pitch x roll: features inside the face outline).
 // Usage: node output/dev/face_expr/exprscore.mjs [--grid]
-import { readFileSync } from "node:fs";
 import { createCharacter } from "../../../engine/character.js";
 import { defaultPose } from "../../../engine/pose.js";
 import { skeleton } from "../../../systems/body.js";
 import { EXPRESSION_NAMES, expressionParams } from "../../../systems/expressions.js";
 import { exprAt } from "../../../engine/scene.js";
+import { loadCharacter } from "../../../tools/character.mjs";
 
-const spec = JSON.parse(readFileSync("characters/zara/spec.json")), pal = JSON.parse(readFileSync("characters/zara/palette.json"));
+const { spec, palette: pal } = loadCharacter("zara");
 const c = createCharacter(spec, pal, { id: "z" });
 const nums = (d) => d.match(/-?\d*\.?\d+(e-?\d+)?/g).map(Number);
 const pairs = (d) => { const n = nums(d), o = []; for (let i = 0; i + 1 < n.length; i += 2) o.push([n[i], n[i + 1]]); return o; };

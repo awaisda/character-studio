@@ -1,9 +1,10 @@
 // Motion contact sheet: 4 rows (idle, wave, talk+nod, walk-turn) x 6 frames, full body, for reviewing movement
-import { writeFileSync, readFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { createCharacter } from "../../engine/character.js";
 import { createScene } from "../../engine/scene.js";
 import { toSvg } from "../../adapters/svg/svg.js";
-const spec = JSON.parse(readFileSync("characters/zara/spec.json")), pal = JSON.parse(readFileSync("characters/zara/palette.json"));
+import { loadCharacter } from "../../tools/character.mjs";
+const { spec, palette: pal } = loadCharacter("zara");
 const ROWS = [
   ["idle", (s) => s],
   ["wave", (s) => s.gesture("z", "wave", { at: 0.2, duration: 2.5 })],

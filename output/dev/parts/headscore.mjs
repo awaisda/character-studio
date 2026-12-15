@@ -1,12 +1,12 @@
 // Objective match score for the head: overlap (IoU) of our silhouette and our hair against masks taken from the
 // reference crops (front / side / back, above the collar). Writes headscore.html; tools/score.py runs it in Chrome.
 // Usage: node output/dev/parts/headscore.mjs && python tools/score.py output/dev/parts/headscore.html
-import { writeFileSync, readFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { K, REF, YAW, CHAR, IMG, HAVE } from "../../../tools/refanchor.mjs";
-import { headParts, useHair, useFace } from "../../../parts/head.js";
-const spec = JSON.parse(readFileSync(`characters/${CHAR}/spec.json`)), pal = JSON.parse(readFileSync(`characters/${CHAR}/palette.json`));
-useHair(spec.hair?.tables);
-useFace(spec.head?.face);
+import { headParts, useHead } from "../../../parts/head.js";
+import { loadCharacter } from "../../../tools/character.mjs";
+const { spec, palette: pal } = loadCharacter(CHAR);
+useHead(spec.head);
 const views = HAVE.map((v) => [v, YAW[v], ...REF[v]]);
 // painter's order (behind, then front), each filled item black or white: color(item) picks which parts count
 const svgOf = (items, ox, oy, color) => {

@@ -7,8 +7,10 @@ import { writeFileSync, readFileSync } from "node:fs";
 import { relative } from "node:path";
 import { createCharacter } from "../engine/character.js";
 import { toSvg } from "../adapters/svg/svg.js";
+import { loadCharacter } from "./character.mjs";
 const CHAR = process.env.CHAR || "zara", dir = `characters/${CHAR}`;
-const spec = JSON.parse(readFileSync(`${dir}/spec.json`)), pal = JSON.parse(readFileSync(`${dir}/palette.json`)), REF = JSON.parse(readFileSync(`${dir}/reference.json`));
+const { spec, palette: pal } = loadCharacter(CHAR);
+const REF = JSON.parse(readFileSync(`${dir}/reference.json`));
 if (process.env.SHAPE) spec.shape = JSON.parse(process.env.SHAPE);
 // [name, pose, reference x-range]
 const VIEWS = REF.views, refRel = relative("output/dev", REF.image).replace(/\\/g, "/");
@@ -68,7 +70,7 @@ const fit = html.replace("</script></body>", `
 window.fit = async (shape) => {
   window.NODIFF = true;
   const [{ createCharacter }, { toSvg }] = await Promise.all([import("/engine/character.js"), import("/adapters/svg/svg.js")]);
-  const spec = await (await fetch("/${dir}/spec.json")).json(); spec.shape = shape;
+  const spec = await (await fetch("/${dir}/spec.json")).json(); spec.shape = shape; spec.head = await (await fetch("/${dir}/head.json")).json();
   const pal = await (await fetch("/${dir}/palette.json")).json();
   SVGS = POSES.map(([n, p]) => toSvg([createCharacter(spec, pal, { id: n }).draw(p, { camera: { x: 0, y: -330, zoom: 0.9, cx: 640, cy: 370 } })], { background: "#ffffff" }));
   return window.run();

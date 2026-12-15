@@ -1,13 +1,15 @@
 // Expression sheet at yaw 0 and 35: node output/dev/face_expr/sheet.mjs [dir] -> output/dev/<dir>/expr.svg
-import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync } from "node:fs";
 import { createCharacter } from "../../../engine/character.js";
 import { toSvg } from "../../../adapters/svg/svg.js";
 import { skeleton } from "../../../systems/body.js";
 import { defaultPose } from "../../../engine/pose.js";
 import { EXPRESSION_NAMES, expressionParams } from "../../../systems/expressions.js";
+import { loadCharacter } from "../../../tools/character.mjs";
 
 const OUT = `output/dev/${process.argv[2] || "fx"}`; mkdirSync(OUT, { recursive: true });
-const c = createCharacter(JSON.parse(readFileSync("characters/zara/spec.json")), JSON.parse(readFileSync("characters/zara/palette.json")), { id: "z" });
+const { spec, palette: pal } = loadCharacter("zara");
+const c = createCharacter(spec, pal, { id: "z" });
 let body = "";
 for (const yaw of [0, 35]) EXPRESSION_NAMES.forEach((e, i) => {
   const pose = { ...defaultPose(), ...expressionParams(e), "body.yaw": yaw }, hc = skeleton(pose).head.center;

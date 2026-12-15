@@ -7,7 +7,7 @@ import { surfaceFrame, headSpace } from "./frame.js";
 // Front of the measured face, head-local rows [y, half-width, front z, back z, centre ridge] (parts/head.js HEAD, y + 6).
 // shortcut: copied from parts/head.js (not exported there); re-copy if the head is re-measured
 // face rows from the measured head (part y + 6 = head-local y), from the brow line down
-// recomputed when the active HEAD table changes (per-character spec.head.face)
+// recomputed when the active HEAD table changes (per-character head.json)
 let FACE, faceOf;
 const face = () => (faceOf === HEAD ? FACE : ((faceOf = HEAD), (FACE = HEAD.filter((r) => r[0] >= -44).map(([y, ...r]) => [y + 6, ...r]))));
 /** Face surface at head-local (x, y): { x (clamped inside the face), z }. Same superellipse sections as the head part. */

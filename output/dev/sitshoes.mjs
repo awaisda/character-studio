@@ -1,10 +1,11 @@
 // Sit pose (front, 3/4, side) on the top row + shoe close-ups (front, 3/4, side, back) on the bottom row.
 // Usage: node output/dev/sitshoes.mjs -> output/dev/sitshoes.svg (python tools/shot.py output/dev/sitshoes.svg output/dev/sitshoes.png)
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { createCharacter } from "../../engine/character.js";
 import { createScene } from "../../engine/scene.js";
 import { toSvg } from "../../adapters/svg/svg.js";
-const spec = JSON.parse(readFileSync("characters/zara/spec.json")), pal = JSON.parse(readFileSync("characters/zara/palette.json"));
+import { loadCharacter } from "../../tools/character.mjs";
+const { spec, palette: pal } = loadCharacter("zara");
 const L = [];
 [0, 40, 90].forEach((yaw, i) => {
   const c = createCharacter(spec, pal, { id: `s${i}` }), s = createScene({ duration: 3, fps: 24 }).addCharacter(c, { seed: 3, base: { "body.yaw": yaw } });

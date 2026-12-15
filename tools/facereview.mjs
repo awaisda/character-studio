@@ -2,7 +2,7 @@
 // the same pixel analysis (ratios to face width, so scale cancels), and writes PNG sheets + review.md.
 // Usage: node tools/facereview.mjs && python tools/facereview.py   (outputs in output/dev/facereview/)
 // Crop = 60 x 66 ref px, origin (eye line, neck axis) at ref px (30, 36) of the crop; ref px and units per px from characters/<CHAR>/reference.json "head" (tools/refanchor.mjs).
-import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync } from "node:fs";
 import { createCharacter } from "../engine/character.js";
 import { toSvg } from "../adapters/svg/svg.js";
 import { skeleton } from "../systems/body.js";
@@ -11,10 +11,11 @@ import { K, REF, CHAR, IMG, HAVE } from "./refanchor.mjs";
 // the checklist compares front, side and back together: with fewer views in the picture, skip instead of crashing
 if (HAVE.length < 3) { console.log(`facereview: skipped (reference has ${HAVE.join(", ")}; needs front, side, back)`); process.exit(0); }
 import { mv, add, rotY } from "../engine/math.js";
+import { loadCharacter } from "./character.mjs";
 
 // Back view uses a taller crop (CHB ref px) so the hair hem (tapered ends near the waist) is inside it.
 const PX = 6, CW = 60, CH = 66, CHB = 150, OXC = 30, OYC = 36;
-const spec = JSON.parse(readFileSync(`characters/${CHAR}/spec.json`)), pal = JSON.parse(readFileSync(`characters/${CHAR}/palette.json`));
+const { spec, palette: pal } = loadCharacter(CHAR);
 const c = createCharacter(spec, pal, { id: "z" });
 // head yaw from the pose "body.yaw" so 90 shows the side; side faces LEFT like the reference
 const render = (pose, ch = CH) => {

@@ -15,30 +15,18 @@
     "playful",
     "expressive"
   ],
-  "proportions": {
-    "headUnit": 108,
-    "heightHeads": 7.9,
-    "shoulderHalfWidth": 47,
-    "upperArm": 104,
-    "foreArm": 97,
-    "thigh": 182,
-    "shin": 152
-  },
   "face": {
     "shape": "soft oval, tapered jaw, rounded chin",
-    "eyes": "large almond, dark brown",
+    "eyes": "large almond",
+    "eyeColour": "grey",
     "nose": "small anime",
     "blush": true
   },
   "hair": {
-    "colour": "deep espresso",
-    "length": "shoulder",
-    "parting": "slightly off-centre (left)",
-    "bangs": 8,
-    "sideLocks": 2,
-    "backLocks": 13,
-    "looseStrands": 3,
-    "clip": "left temple"
+    "colour": "auburn",
+    "length": "waist",
+    "texture": "straight",
+    "fringe": "side-swept"
   },
   "outfit": [
     "navy ribbed sweater vest",
@@ -48,79 +36,6 @@
     "black knee socks",
     "brown loafers"
   ],
-  "layers": {
-    "head": [
-      "face.shadow",
-      "face.base",
-      "face.highlight",
-      "face.outline",
-      "earL",
-      "earR",
-      "nose.tick",
-      "neck",
-      "neck.shadow"
-    ],
-    "eyes": [
-      "eyeL.sclera",
-      "eyeR.sclera",
-      "eyeL.iris",
-      "eyeR.iris",
-      "eyeL.pupil",
-      "eyeR.pupil",
-      "eyeL.lash",
-      "eyeR.lash",
-      "eyeL.lowerLash",
-      "eyeR.lowerLash",
-      "eyeL.crease",
-      "eyeR.crease",
-      "eyeL.hl1",
-      "eyeR.hl1",
-      "eyeL.lidShadow",
-      "eyeR.lidShadow"
-    ],
-    "brows": [
-      "browL",
-      "browR"
-    ],
-    "mouth": [
-      "mouth.line|mouth.interior",
-      "mouth.lip"
-    ],
-    "hair": [
-      "hair.back.mass",
-      "hair.back.0",
-      "hair.cap",
-      "hair.bang.0",
-      "hair.sideL",
-      "hair.sideR",
-      "hair.ahoge",
-      "hair.strandL",
-      "hair.strandR",
-      "hair.shine.4",
-      "hair.clip"
-    ],
-    "body": [
-      "vest",
-      "shirt",
-      "tie",
-      "skirt",
-      "sleeveL",
-      "sleeveR",
-      "legL",
-      "legR",
-      "sockL",
-      "sockR",
-      "shoeL",
-      "shoeR"
-    ],
-    "hands": [
-      "handL.palm",
-      "handR.palm",
-      "handL.index0",
-      "handL.thumb0",
-      "handR.pinky2"
-    ]
-  },
   "shape": {
     "height": 1.08,
     "head": 0.983,
