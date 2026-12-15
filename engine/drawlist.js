@@ -141,6 +141,7 @@ export class Painter {
 
 // ---- contract validation ----
 const COLOR = /^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|none|url\(#[\w.-]+\))$/;
+const ARITY = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 }; // numbers per SVG path command
 export function validateDrawList(list) {
   const errors = [], ids = new Map();
   for (const it of list) {
@@ -153,6 +154,11 @@ export function validateDrawList(list) {
     if (it.kind === "path" || it.kind === "clip") {
       const nums = it.d.match(/-?\d*\.?\d+(e-?\d+)?|NaN|Infinity/g) || [];
       if (!nums.length || nums.some((x) => !Number.isFinite(+x))) errors.push(`${it.id}: bad geometry`);
+      // browsers silently cut a path at the first command with a wrong number count
+      for (const [cmd, c, args] of it.d.matchAll(/([a-df-z])([^a-df-z]*)/gi)) {
+        const n = (args.match(/-?\d*\.?\d+(e-?\d+)?/g) || []).length, per = ARITY[c.toUpperCase()];
+        if (per ? !n || n % per : n || per === undefined) { errors.push(`${it.id}: malformed path at "${cmd.trim().slice(0, 40)}"`); break; }
+      }
     }
     if (it.kind === "path") {
       if (!COLOR.test(it.fill)) errors.push(`${it.id}: bad fill ${it.fill}`);

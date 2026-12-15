@@ -314,3 +314,8 @@ builds a 2D distance field of the projected palm hull, thumb pad and tapered fin
 and draws ONE outline + one cel shadow clipped to it. Thin slits between touching fingers fill in; round holes
 (pinch ring) stay. Inner lines only: finger gaps, short curved knuckle folds in a fist, thumb edge/fold, 1 palm
 crease. Gates: collisions 0, bodyscore 46.3, facereview 67/74. Cost ~7 ms per frame for both hands (was ~2).
+## Nose path (2026-12-15)
+The nose `Q` had three points, so every browser cut the path there and the tip was never drawn (all characters, `parts/head.js`).
+Now `Q` control = nD, end = the right side: a small round tip. `validateDrawList` rejects any path command with a wrong number count,
+so tests, sheets and render report it. Scores before = after: Zara facereview 67/74, bodyscore 46.1; Mira 46/74, 29.2; Sana 52/74, 29.8
+(Mira and Sana are measured against Zara's reference, so only their before/after matters).

@@ -138,7 +138,7 @@ test("outfit: zara (no spec.outfit object) renders byte-identical to the uniform
   const { createHash } = await import("node:crypto");
   const { toSvg } = await import("../adapters/svg/svg.js");
   const h = (y) => createHash("sha1").update(toSvg([zara().draw({ "body.yaw": y })])).digest("hex");
-  assert.equal(h(0), "83307032f56fb5d1c807028c5d4698a55eccba43");
+  assert.equal(h(0), "f0153d0fcaa75f085cf0b0a1db9a19f1f6b25b02");
   assert.equal(h(90), "7f1bc337ac73fb00b1838b0f0bab49bb57c3dfa6");
 });
 test("outfit: cardigan + pants + no tie renders without NaN and differs from the uniform", async () => {

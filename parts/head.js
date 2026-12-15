@@ -247,7 +247,7 @@ export function headParts(yaw, pal, { pitch = 0, rig = false, offsets = null } =
     // nose (reference: a tiny faint tonal mark, y 11..19, a hair left of centre): bridge hint fading with yaw, nostril wing on the near side
     const side = Math.sin(yaw * D2R), cosy = Math.cos(yaw * D2R), f2 = (q) => `${q[0].toFixed(2)} ${q[1].toFixed(2)}`;
     const nA = R([-0.5, 11.5, 46.6]), nB = R([-0.6, 15.2, 48.9]), nC = R([-0.2, 17.8, 50.4]), nD = R([1.4, 18.9, 50]);
-    if (cosy > 0.35) out.push({ id: "nose", layer: "front", d: `M ${f2(nA)} C ${f2(nB)} ${f2(nB)} ${f2(nC)} Q ${f2(nC)} ${f2(nD)} ${f2(R([2.2, 18.2, 49.4]))}`, stroke: pal.skinLine, sw: 0.7, opacity: 0.75 * Math.min(1, (cosy - 0.35) * 2.5) });
+    if (cosy > 0.35) out.push({ id: "nose", layer: "front", d: `M ${f2(nA)} C ${f2(nB)} ${f2(nB)} ${f2(nC)} Q ${f2(nD)} ${f2(R([2.2, 18.2, 49.4]))}`, stroke: pal.skinLine, sw: 0.7, opacity: 0.75 * Math.min(1, (cosy - 0.35) * 2.5) });
     if (Math.abs(side) > 0.2) {
       const m = -Math.sign(side), W = [R([m * 2.8, 16.6, 47.6]), R([m * 3.6, 18.8, 48.4]), R([m * 1.6, 20, 49.8])];
       out.push({ id: "nose.wing", layer: "front", d: `M ${f2(W[0])} Q ${f2(W[1])} ${f2(W[2])}`, stroke: pal.skinLine, sw: 0.6, opacity: 0.7 * Math.min(1, (Math.abs(side) - 0.2) * 2) });
