@@ -149,12 +149,12 @@
     }
   },
   "outfit": [
-    "teal casual jacket",
-    "cream inner shirt",
-    "dark navy trousers",
-    "off-white sneakers",
-    "small wristwatch (left)",
-    "simple hair clip"
+    "light grey ribbed sweater vest",
+    "white short-sleeve shirt with collar",
+    "red ribbon tie",
+    "navy pleated skirt",
+    "black knee socks",
+    "brown loafers"
   ],
   "layers": {
     "head": [
@@ -208,20 +208,18 @@
       "hair.clip"
     ],
     "body": [
-      "jacket",
+      "vest",
       "shirt",
-      "trousers.seat",
-      "sleeveL.upper",
-      "sleeveR.upper",
-      "sleeveL.lower",
-      "sleeveR.lower",
-      "legL.thigh",
-      "legR.thigh",
-      "legL.shin",
-      "legR.shin",
+      "tie",
+      "skirt",
+      "sleeveL",
+      "sleeveR",
+      "legL",
+      "legR",
+      "sockL",
+      "sockR",
       "shoeL",
-      "shoeR",
-      "watch.face"
+      "shoeR"
     ],
     "hands": [
       "handL.palm",
