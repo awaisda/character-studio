@@ -1,0 +1,4 @@
+playwright
+edge-tts
+numpy
+pillow
