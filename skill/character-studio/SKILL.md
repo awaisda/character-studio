@@ -1,6 +1,6 @@
 ---
 name: character-studio
-description: Build, vary and update 2D/2.5D SVG animation characters with the Character Studio engine (D:\claude\character-studio) - new character from a reference sheet, a variation of an existing one (colours, body shape, proportions), or improving one part (face, hair, shoulders, arms, hands, clothes, legs, socks, shoes, motion) until it matches the reference. Use it whenever the user wants a character made, redesigned, matched to a reference image, given expressions, lip-sync, hair or cloth motion, or several characters in one scene, even if they only say "make her look like the picture" or name a character such as Zara. For video shot and acting rules use character-animation alongside it.
+description: Build, vary and update 2D/2.5D SVG animation characters with the Character Studio engine (D:\claude\character-studio) - new character from a reference sheet, a variation of an existing one (colours, body shape), or improving one part (face, hair, shoulders, arms, hands, clothes, legs, socks, shoes, motion) until it matches the reference. Use it whenever the user wants a character made, redesigned, matched to a reference image, given expressions, lip-sync, hair or cloth motion, or several characters in one scene, even if they only say "make her look like the picture" or name a character such as Zara. For video shot and acting rules use character-animation alongside it.
 ---
 
 # Character Studio
@@ -59,12 +59,16 @@ better than the reference, not just equal. Brief templates and the merge procedu
 ## Variation (cheapest path, minutes)
 
 ```
-node tools/newchar.mjs zara mira "Mira" overrides.json   # palette / shape / proportions overrides
+node tools/newchar.mjs zara mira "Mira" overrides.json   # keys: palette, shape, spec, head, reference
 CHAR=mira node tools/sheets.mjs                            # model sheet from the live rig
 python tools/shot_batch.py characters/mira/model-sheet    # sheets are SVG; this makes PNGs to look at
 ```
-Hairstyle per character: `spec.hair.tables` { crown, curtain, fringe, side } replaces the default tables (same row
-formats as parts/head.js; e.g. a shorter `curtain` ending at y 92 gives shoulder-length hair). Check with a picture.
+Hairstyle per character: `characters/<id>/head.json` tables crown, curtain, fringe, side (e.g. a shorter `curtain` ending at y 92 gives shoulder-length hair). Check with a picture.
+
+**From a description:** the user fills a copy of `docs/character-form.md` (Roman Urdu, with examples), then
+`node tools/describe.mjs form.md`. It refuses answers the rig cannot draw and lists the choices; pass those on honestly.
+**Check after every data edit:** `node tools/check.mjs [id]` (`--sync` corrects the written hair and eye names). Formats, limits
+and what is not possible yet: `docs/character-data.md`.
 
 **No reference (a variation from words):** there is nothing to score against. Judge by pictures: the new character
 beside the base, all views (`output/dev/_two.mjs` pattern renders several characters in one scene), `npm test`, and
@@ -75,11 +79,11 @@ With a reference sheet, write `characters/<id>/reference.json` (image, views wit
 sliders automatically: `CHAR=<id> node tools/bodyscore.mjs && python tools/fit.py 250` (evolution strategy, ~2 min;
 `--apply` writes the sliders into spec.json - look at the picture first, a +0.5 gain with big slider jumps is noise).
 
-Face shape per character: `spec.head.face` replaces the HEAD rows (same format; eyes and mouth follow it). All score
+Face shape per character: the `face` table in `head.json` (eyes and mouth follow it). All score
 tools take `CHAR=<id>` and read `characters/<id>/reference.json` (image, views, head crop centres).
 
-**New picture -> character (start here):** `sh tools/build.sh <image> <id> "<Name>" [from=zara]` (~2.5 min): auto reference.json + palette (tools/newref.py: finds front/side/back figures, head centres, scale, colours), fits sliders, makes sheets, prints scores. Front-only pictures work (side/back skipped). Then look at the sheet and continue with the part-by-part loop (references/new-character.md 7b-7d).
-Status (2026-12-14, Zara): face 67/74 items, region IoU 80.3/84.6/82.6, body 47.8, collisions 0, 26 tests.
+**New picture -> character (start here):** `powershell -ExecutionPolicy Bypass -File tools\build.ps1 <image> <id> "<Name>" [from=zara]` on Windows or `sh tools/build.sh` with the same arguments (~4.5 min, same result): auto reference.json + palette (tools/newref.py: finds front/side/back figures, head centres, scale, colours), fits sliders, makes sheets, prints scores. Front-only pictures work (side/back skipped). Then look at the sheet and continue with the part-by-part loop (references/new-character.md 7b-7d).
+Status (2026-12-15, Zara): face 67/74 items, region IoU 80.3/84.6/82.6, body 46.1, 53 tests.
 Outfit: set `spec.outfit` = {"top":"vest|shirt|cardigan","bottom":"skirt|pants","skirtPattern":"plain|plaid","tie":true|false,"socks":"knee|ankle"} (all optional; missing = school uniform; colours from palette.json, plaid uses `skirtStripe`).
 Current limits (say so to the user, do not hide them): garments are these uniform-family pieces only (no dresses, jackets, hats, prints); `landmarks.json` is copied
 as-is by newchar. Several characters in one scene work: sliders and hair tables are applied per character on every draw.

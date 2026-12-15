@@ -319,3 +319,14 @@ The nose `Q` had three points, so every browser cut the path there and the tip w
 Now `Q` control = nD, end = the right side: a small round tip. `validateDrawList` rejects any path command with a wrong number count,
 so tests, sheets and render report it. Scores before = after: Zara facereview 67/74, bodyscore 46.1; Mira 46/74, 29.2; Sana 52/74, 29.8
 (Mira and Sana are measured against Zara's reference, so only their before/after matters).
+## Phase 1A: head data, hair physics, sheets (2026-12-15)
+- Head tables moved from parts/head.js to characters/<id>/head.json. 315 render fingerprints, old code against new: 0 differences.
+- Hair physics used the tables of whichever character was set up last (Zara's at the start), not the character's own.
+  Fix: engine/scene.js bake() sets up the character before it reads the hair chains. The new test fails on the old code and passes now.
+  Render change: only the moving hair (and face shapes clipped by it) when a character with different tables came before;
+  12 of the 315 fingerprints (the shared scene). Mira alone: 138-173 changed pixels per 1280x720 frame, 4 frames.
+- Sheets: shirt and sleeves stay in the expression crops; cameras follow each character's own height; colour key, details and
+  clothing cells come from the drawn garments (tools/garments.mjs); the loafer colour was written as #6E3B2C while #4A2E1F is drawn;
+  the palette sheet lists only drawn colours; a long name no longer runs into the id.
+- Scores before = after: Zara facereview 67/74, bodyscore 46.1; Mira 46/74, 29.2; Sana 52/74, 29.8.
+- palette `shoes` stays the colour measured on the picture (newref, bodyscore use it); the drawn shoe is `shoe` / `shoeSole`.

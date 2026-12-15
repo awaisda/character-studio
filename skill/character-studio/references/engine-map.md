@@ -3,8 +3,9 @@
 ## Data per character: `characters/<id>/`
 | File | What | Notes |
 |---|---|---|
-| spec.json | id (`<id>_001`), name, proportions (head units), `shape` sliders, face/hair/outfit descriptions | sliders: height 0.75-1.25, head 0.75-1.3, shoulders 0.8-1.25, weight 0.75-1.5, bust 0.3-1.8, waist 0.8-1.4, hips 0.8-1.4, thighs 0.8-1.5, arms 0.8-1.5 (SHAPE_KEYS in systems/body.js; keep tools/serve.py LIMITS in step) |
+| spec.json | id (`<id>_001`), name, age, personality, `shape` sliders, face/hair/outfit descriptions, voice; schema in engine/schema.js | sliders: height 0.75-1.25, head 0.75-1.3, shoulders 0.8-1.25, weight 0.75-1.5, bust 0.3-1.8, waist 0.8-1.4, hips 0.8-1.4, thighs 0.8-1.5, arms 0.8-1.5 (SHAPE_KEYS in systems/body.js; keep tools/serve.py LIMITS in step) |
 | palette.json | every colour: skin, skinShadow, line, hair, hairShadow, hairHighlight, hairLine, iris*, lash, brow, mouth*, blush, vest*, shirt*, tie*, skirt*, socks*, shoes*, ... | sample from the reference (tools/samplecolors.mjs) |
+| head.json | shape tables face, crown, curtain, neck, fringe, side | loaded into `spec.head` by tools/character.mjs |
 | reference.json | `image` (repo-relative path), `views`: [name, pose, [x0, x1] px range of that figure on the sheet], `head`: unitsPerPx and crop centres | drives tools/bodyscore.mjs and fit.py |
 | style.json, landmarks.json | style flags, landmark points | |
 
@@ -12,6 +13,7 @@
 | Path | Controls |
 |---|---|
 | engine/character.js | `createCharacter(spec, palette, {id})` -> `{draw(pose, {camera, phys, time}), anchors, landmarks, setup}`; draw order: clothing, neck, hands, head, eyes, mouth, effects. Applies the character's sliders on every setup (multi-character safe). |
+| engine/schema.js, validate.js | allowed fields, values, limits; `dataErrors`, `lookErrors`; createCharacter throws on bad data |
 | engine/drawlist.js | Painter: paths sorted by z (higher = nearer); `P.path(name, d, {fill, stroke, sw, z, parent, opacity, clip})`, `P.clip` |
 | engine/pose.js | pose schema, limits, clampPose, compose by priority |
 | engine/scene.js | multi-character timeline: setExpression, setViseme, gesture, key; bakes physics (hair chains, hem) at 60 Hz; `poseAt(id, t)` is pure |
@@ -23,7 +25,7 @@
 | systems/clothing.js | vest, shirt, sleeves, collar, tie, skirt, socks, shoes, and bare arm/leg skin (drawArm, drawLeg) |
 | systems/hands.js | hand poses (string names), finger chains, drawing |
 | systems/head.js | places parts/head.js in the rig (yaw/pitch/roll from the head matrix), neck capsule |
-| parts/head.js | THE head design: measured section tables HEAD, CROWN, CURTAIN, NECK; FRINGE, SIDE locks; face opening clip; shine. `headParts(yaw, pal, {pitch, rig, offsets})`; `checkHead`. Units: origin on the neck axis at the eye line, y down, z to viewer; chin y 52 |
+| parts/head.js | how the head is drawn from the active head.json tables (`useHead`); face opening clip; shine. `headParts(yaw, pal, {pitch, rig, offsets})`; `checkHead`. Units: origin on the neck axis at the eye line, y down, z to viewer; chin y 52 |
 | systems/eyes.js | eyes, lids, blink, gaze, brows on the face surface (FACE rows derived from parts/head.js HEAD, y + 6) |
 | systems/mouth.js, lipsync/ | mouth shapes, 9 visemes (A-H, X); lipsync.py: text -> phonemes -> viseme cues (edge-tts timing) |
 | systems/expressions.js | expression presets = parameter sets |

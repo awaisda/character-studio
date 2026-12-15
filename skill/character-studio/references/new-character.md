@@ -1,4 +1,4 @@
-Fast path: `sh tools/build.sh <image> <id> "<Name>"` does steps 1-6 automatically (tested on imgzara2 with no hand edits: head centres within 1.5 px, scale within 2.1%, body 44.5, face 57/74). Use the steps below to check or fix what it guessed.
+Fast path: `sh tools/build.sh <image> <id> "<Name>"` (Windows: `tools\build.ps1`) does steps 1-6 automatically (tested on imgzara2 with no hand edits: head centres within 1.5 px, scale within 2.1%, body 44.5, face 57/74). Use the steps below to check or fix what it guessed.
 
 # New character from a reference sheet
 
@@ -10,8 +10,8 @@ a number to beat. Budget tokens by building the measuring tool first, then every
 3. **reference.json.** Image path; for each view a pose that copies the reference pose (arms, yaw) and the x-range of that figure on the sheet; head crop centres (eye line on the neck axis) and units per pixel (measure: face width in px vs head units).
 4. **Measure on a grid.** Crop each view, draw a grid over it (see output/dev/parts/grid*.svg for the pattern), read the PNG and write down: head width at several heights, eye line, eye spacing and size, chin, neck width and position (neck sits in front of the head axis), shoulder width, waist, hips, leg lengths in head units, garment hems. Eyeballing cost us many rounds; measuring fixed it in one.
 5. **Colours.** Pick points for every palette key on the reference, `tools/samplecolors.mjs`, write palette.json.
-6. **Head.** Fill the section tables (HEAD face, CROWN hair top, CURTAIN hanging hair, NECK, FRINGE locks, SIDE locks) from the grid. The outline at any yaw comes from rotating the sections, so front, side and back agree by construction. Target: head silhouette IoU 90%+ in all three views before details.
-7. **Body.** Proportions in spec.json, then `bodyscore` + `fit.py 250` for the sliders. Sliders have limits; when the reference is fuller or slimmer than any slider allows, the volume tables (systems/volumes.js) and limb profiles carry the rest.
+6. **Head.** Fill the tables in characters/<id>/head.json (face, crown hair top, curtain hanging hair, neck, fringe locks, side locks) from the grid. The outline at any yaw comes from rotating the sections, so front, side and back agree by construction. Target: head silhouette IoU 90%+ in all three views before details.
+7. **Body.** `bodyscore` + `fit.py 250` for the sliders. Sliders have limits; when the reference is fuller or slimmer than any slider allows, the volume tables (systems/volumes.js) and limb profiles carry the rest.
 7b. **Face and hair, in this order (proven on Zara 2026-12-13: 39 -> 53/74 items, all views >= 80 region IoU, ~1 agent each):**
    1. Check the tools first: facereview and headscore must agree on one landmark (side face-front x) within 1 unit.
    2. Side profile (HEAD rows, nose): longer lower face, small upturned nose from eye-corner level, set-back "3" lips, round chin.

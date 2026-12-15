@@ -9,7 +9,7 @@ All three wear the same garments: sweater vest, short-sleeve shirt, ribbon tie, 
 | Folder | What is its own |
 |---|---|
 | `characters/zara/` | the base character, fitted to a reference picture: black hair, cream vest, blue tie |
-| `characters/mira/` | own face table and hair tables, colours and body sliders: brown hair, green eyes, grey vest, red tie |
+| `characters/mira/` | own face and hair tables (`head.json`), colours and body sliders: brown hair, green eyes, grey vest, red tie |
 | `characters/sana/` | colours and body sliders only; face and hair shape are Zara's: auburn hair, grey eyes, navy vest |
 
 ## Setup
@@ -28,9 +28,14 @@ There is no `npm install` step. Speech (`edge-tts`) needs internet and sends the
 |---|---|
 | Tests | `npm test` and `python tests/test_lipsync.py` |
 | Preview studio (Zara only) | `python tools/serve.py`, then open http://localhost:8765/preview/ |
+| Check the character data | `node tools/check.mjs` |
+| New character from a description | fill a copy of `docs/character-form.md`, then `node tools/describe.mjs my-character.md` |
+| New character from a picture | PowerShell: `powershell -ExecutionPolicy Bypass -File tools\build.ps1 <image> <id> "<Name>"`; sh: `sh tools/build.sh <image> <id> "<Name>"` |
 | Model sheets (SVG and PNG) | `npm run sheets` |
 | Lip-sync cues | `python lipsync/lipsync.py --out DIR --roman "..." --script "..." --lang ur` |
 | 15 s demo video | `npm run demo` (writes `output/zara-demo/`) |
+
+Data files, their checks, the form and what it cannot do yet: [docs/character-data.md](docs/character-data.md).
 
 `npm test` takes about a minute. `npm run sheets` makes Zara's sheets; for another character set `CHAR` first (PowerShell: `$env:CHAR="mira"`, sh: `export CHAR=mira`).
 
@@ -42,14 +47,14 @@ The picture Zara was fitted to has an unknown licence, so it is not in the GitHu
 
 | Path | Role |
 |---|---|
-| `engine/` | math, IK (`solveTwoBone`), spring physics (`bakeLag`), pose schema and composer, DrawList builders and validator, character, scene, autopilot |
+| `engine/` | math, IK (`solveTwoBone`), spring physics (`bakeLag`), pose schema and composer, DrawList builders and validator, character data schema and checks, character, scene, autopilot |
 | `systems/` | body skeleton, head, eyes, mouth (visemes), effects, hair, clothing, hands (14 poses), expressions (20), gestures and actions |
-| `parts/` | measured head, hair and shoe shapes |
-| `characters/<id>/` | `spec.json`, `palette.json`, `style.json`, `landmarks.json`, `reference.json`, `model-sheet/` |
+| `parts/` | how head, hair and shoes are drawn; the head and hair measurements are in `characters/<id>/head.json` |
+| `characters/<id>/` | `spec.json`, `palette.json`, `head.json`, `style.json`, `landmarks.json`, `reference.json`, `model-sheet/` |
 | `adapters/svg/` | `toSvg` string renderer and keyed `DomRenderer` for the browser |
 | `lipsync/` | speech → phonemes → visemes → editable cue timeline |
 | `preview/` | the local preview studio |
-| `tools/` | model sheets, render, score tools, `build.sh` (picture → character, needs sh) |
+| `tools/` | model sheets, render, score tools, `check.mjs`, `describe.mjs` (form → character), `build.ps1` / `build.sh` (picture → character) |
 | `output/dev/` | debug and score scripts; some are used by the Claude Code skill |
 | `skill/character-studio/` | the Claude Code skill that drives the engine (GitHub copy only; copy it to `~/.claude/skills/`) |
 | `examples/zara-demo.timeline.json` | the demo, as data |
@@ -77,4 +82,6 @@ Layer priority, highest first: constraints (schema clamps) > scripted keys and a
 - It is 2.5D: features are flat shapes placed on a 3D head frame. Extreme angles (above about 70°) show small occlusion errors, such as the ear through the hair.
 - The three characters share one outfit design and are all young women.
 - The preview studio shows Zara only.
+- A video uses one character's data for everyone in it (`CHAR`); different characters together work in the scene API, not yet in `tools/render.mjs`.
+- Age, personality and voice in `spec.json` do not change the picture or the video yet.
 - Walk, run, sit and jump exist as actions but have not been checked in video.

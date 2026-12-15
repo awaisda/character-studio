@@ -6,12 +6,10 @@ data on top of it. So a new character should be mostly data, not new code.
 ## What is shared, what is per character
 - Shared engine (do not fork): engine/ (painter, IK, pose, physics, scene), systems/ (body, clothing, hands, eyes, mouth,
   gestures, hair physics), tools/ (score, fit, shot, serve), tests.
-- Per character (data): characters/<id>/spec.json (proportions in head units, shape sliders), palette.json (all colours),
-  landmarks.json, and the head part tables in parts/head.js (HEAD, CROWN, CURTAIN, NECK, FRINGE, SIDE, EYE: measured
-  rows `[y, halfWidth, frontZ, backZ, ridge]`). Next step to make this fully data-driven: move those tables into
-  characters/<id>/head.json so a new head needs no code edit.
-- Per-character face and review tools: `spec.head.face` (same rows as HEAD) replaces the face shape, like
-  `spec.hair.tables` replaces the hair; the eyes and mouth follow the active table. The head review tools read
+- Per character (data): characters/<id>/spec.json (names, shape sliders), palette.json (all colours), landmarks.json and
+  head.json (tables face, crown, curtain, neck, fringe, side: measured rows `[y, halfWidth, frontZ, backZ, ridge]`).
+  Format, limits and checks: docs/character-data.md; `node tools/check.mjs` after every edit.
+- The eyes and mouth follow the `face` table. The head review tools read
   characters/<CHAR>/reference.json (image, "head" unitsPerPx and front/side/back [x, y, yaw]), so run them per character:
   `CHAR=<id> node tools/facereview.mjs && python tools/facereview.py`, `CHAR=<id> node output/dev/parts/headscore.mjs`,
   `CHAR=<id> node output/dev/compare.mjs` (default zara).
@@ -22,7 +20,7 @@ data on top of it. So a new character should be mostly data, not new code.
 2. Sample colours from the image into palette.json (do not guess hex values).
 3. Head: fill the section tables from the grid measurements; check the outline at yaw 0 / 90 / 180 against the reference
    (IoU, `output/dev/parts/headscore.mjs`). Aim 90%+ silhouette before touching details.
-4. Body: set spec proportions, then run `node tools/bodyscore.mjs && python tools/fit.py` — an evolution strategy tunes
+4. Body: run `node tools/bodyscore.mjs && python tools/fit.py` — an evolution strategy tunes
    the 9 shape sliders against the whole-figure score in ~2 minutes (Zara 38.7 -> 42.2). Sliders are limited; volume
    tables (systems/volumes.js) carry the rest.
 5. Clothes, hands, face expressions, hair physics, motion: one agent per part, each in its own git worktree, each told
@@ -32,8 +30,8 @@ data on top of it. So a new character should be mostly data, not new code.
 
 ## Variations (same technique, few changes)
 A variation = copy characters/zara -> characters/<new>, then change: palette (hair / skin / clothes colours), spec.shape
-(sliders), spec.proportions (height, limb lengths), and a few head-table rows (jaw width, hairline, hair length rows in
-CURTAIN, fringe list). Re-run bodyscore with the new reference if there is one; with no reference, skip the fit and judge
+(sliders) and a few head.json rows (jaw width, hairline, hair length rows in `curtain`, fringe list). `tools/newchar.mjs`
+does the copy; `tools/describe.mjs` does all of it from a filled form. Re-run bodyscore with the new reference if there is one; with no reference, skip the fit and judge
 by the picture. Eyes, expressions, lip-sync, gestures, hair physics and tests are reused unchanged.
 
 ## Token savers learned
