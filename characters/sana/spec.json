@@ -1,0 +1,137 @@
+{
+  "id": "sana_001",
+  "name": "Sana",
+  "version": 1,
+  "style": "style.json",
+  "palette": "palette.json",
+  "landmarks": "landmarks.json",
+  "age": 22,
+  "personality": [
+    "intelligent",
+    "curious",
+    "friendly",
+    "confident",
+    "empathetic",
+    "playful",
+    "expressive"
+  ],
+  "proportions": {
+    "headUnit": 108,
+    "heightHeads": 7.9,
+    "shoulderHalfWidth": 47,
+    "upperArm": 104,
+    "foreArm": 97,
+    "thigh": 182,
+    "shin": 152
+  },
+  "face": {
+    "shape": "soft oval, tapered jaw, rounded chin",
+    "eyes": "large almond, dark brown",
+    "nose": "small anime",
+    "blush": true
+  },
+  "hair": {
+    "colour": "deep espresso",
+    "length": "shoulder",
+    "parting": "slightly off-centre (left)",
+    "bangs": 8,
+    "sideLocks": 2,
+    "backLocks": 13,
+    "looseStrands": 3,
+    "clip": "left temple"
+  },
+  "outfit": [
+    "teal casual jacket",
+    "cream inner shirt",
+    "dark navy trousers",
+    "off-white sneakers",
+    "small wristwatch (left)",
+    "simple hair clip"
+  ],
+  "layers": {
+    "head": [
+      "face.shadow",
+      "face.base",
+      "face.highlight",
+      "face.outline",
+      "earL",
+      "earR",
+      "nose.tick",
+      "neck",
+      "neck.shadow"
+    ],
+    "eyes": [
+      "eyeL.sclera",
+      "eyeR.sclera",
+      "eyeL.iris",
+      "eyeR.iris",
+      "eyeL.pupil",
+      "eyeR.pupil",
+      "eyeL.lash",
+      "eyeR.lash",
+      "eyeL.lowerLash",
+      "eyeR.lowerLash",
+      "eyeL.crease",
+      "eyeR.crease",
+      "eyeL.hl1",
+      "eyeR.hl1",
+      "eyeL.lidShadow",
+      "eyeR.lidShadow"
+    ],
+    "brows": [
+      "browL",
+      "browR"
+    ],
+    "mouth": [
+      "mouth.line|mouth.interior",
+      "mouth.lip"
+    ],
+    "hair": [
+      "hair.back.mass",
+      "hair.back.0",
+      "hair.cap",
+      "hair.bang.0",
+      "hair.sideL",
+      "hair.sideR",
+      "hair.ahoge",
+      "hair.strandL",
+      "hair.strandR",
+      "hair.shine.4",
+      "hair.clip"
+    ],
+    "body": [
+      "jacket",
+      "shirt",
+      "trousers.seat",
+      "sleeveL.upper",
+      "sleeveR.upper",
+      "sleeveL.lower",
+      "sleeveR.lower",
+      "legL.thigh",
+      "legR.thigh",
+      "legL.shin",
+      "legR.shin",
+      "shoeL",
+      "shoeR",
+      "watch.face"
+    ],
+    "hands": [
+      "handL.palm",
+      "handR.palm",
+      "handL.index0",
+      "handL.thumb0",
+      "handR.pinky2"
+    ]
+  },
+  "shape": {
+    "height": 1.08,
+    "head": 0.983,
+    "shoulders": 1.139,
+    "weight": 1.05,
+    "bust": 1.05,
+    "waist": 1.06,
+    "hips": 1.06,
+    "thighs": 0.84,
+    "arms": 0.95
+  }
+}

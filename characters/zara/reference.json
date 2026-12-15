@@ -1,0 +1,69 @@
+{
+ "image": "output/dev/ref-imgzara2.jpg",
+ "note": "front / side (facing LEFT) / back on one sheet",
+ "views": [
+  [
+   "front",
+   {
+    "hand.L.pose": "relaxed",
+    "hand.R.pose": "open",
+    "arm.R.x": -70,
+    "arm.R.y": 150,
+    "arm.R.z": 30,
+    "hand.R.roll": -60,
+    "body.yaw": 10,
+    "head.yaw": 5
+   },
+   [
+    60,
+    252
+   ]
+  ],
+  [
+   "side",
+   {
+    "hand.L.pose": "relaxed",
+    "hand.R.pose": "relaxed",
+    "body.yaw": -75,
+    "head.yaw": -10
+   },
+   [
+    240,
+    340
+   ]
+  ],
+  [
+   "back",
+   {
+    "hand.L.pose": "relaxed",
+    "hand.R.pose": "relaxed",
+    "body.yaw": 180,
+    "arm.L.x": 60,
+    "arm.L.y": 160,
+    "arm.L.z": -10
+   },
+   [
+    318,
+    470
+   ]
+  ]
+ ],
+ "head": {
+  "unitsPerPx": 2.43,
+  "front": [
+   193.5,
+   56.3,
+   0
+  ],
+  "side": [
+   291,
+   55.6,
+   -90
+  ],
+  "back": [
+   384.3,
+   56.3,
+   180
+  ]
+ }
+}

@@ -1,0 +1,8 @@
+node_modules/
+output/**/*.png
+output/**/*.svg
+output/**/*.html
+output/**/*.mp4
+output/**/*.jpg
+output/**/*.json
+.claude/

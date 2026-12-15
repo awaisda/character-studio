@@ -1,0 +1,24 @@
+# Lessons (mistakes that cost rounds, and their fixes)
+
+- Measure before drawing. Eyeballed parts scored ~1/10 with the user; grid-measured head went from 77% to 93-95% silhouette IoU in one rebuild.
+- Inline `// comment` in the middle of a line swallows the rest of the line (lost highlight items, broke code several times). Comments on their own line or at the end.
+- Check view orientation: the reference side view faced LEFT while ours faced right; the side score was wrong until body.yaw -75.
+- Score alignment: crop the whole figure (head included), take the largest connected blob (drops neighbour figures), scale to one height, align on the blob's centroid. Use the same colour classifier on both images. Hair and socks share a colour: split by height; very dark pixels at the feet are shoes.
+- Global state breaks multi-character scenes: sliders were applied once at creation, so the last created character reshaped the others. Re-apply per draw (done in setup).
+- Hair outline spikes ("hat brim") came from flat table ends; round the ends. Rounded "finger" caps on locks: use fill-only strips with edge lines that start below the root.
+- Face-opening clip: pick the far side by the point's position relative to the axis, fall back to the far silhouette for hidden points, push the edge out a little (nose in profile), curve the hairline at the temples.
+- Score masks must respect occlusion: render painter-ordered black/white, not each part alone.
+- Neck sits in front of the head axis (centre z about +9 head units); pivot the head there.
+- Garments hard-coded to body rows (vest rib) break when the body tables change; keep garments relative to the body tables.
+- A +0.5 score gain with large parameter jumps is noise; do not apply it.
+- Agents: one agent per whole part stops early; split into sub-areas with a reviewer. Workers editing the same function conflict; give each its own file/function. Generated files in output/dev block merges.
+- The user judges by eye. Always send reference | before | after in one picture with the numbers; never claim done from a subagent's words alone.
+- Merging many agent branches in a shell loop committed conflict markers once (tests went to 0). After every merge: `grep -rn '^<<<<<<<' parts systems engine` must be empty before commit; resolve code conflicts by hand (keep both sides' intent), generated output files with `--theirs`.
+- Copies of data drift (eyes.js had a stale copy of the head rows). Derive from the source table instead of copying.
+- Rig head-local y = parts/head.js y + 6. Agents placing features must use one of the two consistently.
+- A score tool can be wrong. Before tuning to a number, check that two tools agree on one simple landmark (e.g. side face-front x). facereview was 7 units off in the side view; a worker 'improved' side IoU 56->75 that was really 80.5->47.4, and had to be reverted. Shared anchors live in tools/refanchor.mjs.
+- Gesture hand targets must scale with arm length (skeleton() scales by (upperArm+foreArm)/198; landmark gestures use contact: true). Absolute targets blocked shorter, reference-correct arms (collisions 8 -> 18).
+- A 'hair spike' in walk frames was really the face skin leaking through the face-opening clip past yaw 90 (hidden points took the silhouette on the wrong side). Name the item by checking ids before assuming which part is wrong.
+- facereview side profile used to miss the reference nose (skin mask stopped inside the dark outline); fixed 2026-12-14 by stepping to the first non-background pixel. Always overlay the tool's reference points on the reference before trusting a new item.
+- Auto reference (newref.py): face score moves 5-8 items per 1 px of head anchor; after build.sh check head centres on the sheet overlay before tuning face parts.
+- Per-draw setup() re-applies spec.shape: any UI that changes sliders must write spec.shape, not call applyShape alone (height slider did nothing in preview).

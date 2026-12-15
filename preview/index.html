@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Character Studio · Zara preview</title>
+<style>
+  :root { --bg: #eef1f4; --panel: #fff; --ink: #22222a; --mute: #6a6a78; --line: #d9dde3; --acc: #238C89; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); display: grid; grid-template-columns: 1fr 330px; height: 100vh; }
+  main { display: grid; place-items: center; padding: 12px; min-width: 0; }
+  svg#stage { width: 100%; max-height: calc(100vh - 60px); aspect-ratio: 16/9; background: #f7f8fa; border-radius: 10px; box-shadow: 0 1px 3px #0002; }
+  #status { color: var(--mute); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  aside { background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; padding: 12px 14px 40px; }
+  h1 { font-size: 15px; margin: 0 0 2px; } h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); margin: 16px 0 6px; }
+  label { display: grid; grid-template-columns: 92px 1fr 38px; align-items: center; gap: 6px; margin: 3px 0; }
+  label output { text-align: right; color: var(--mute); font-variant-numeric: tabular-nums; }
+  select, button { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  button { cursor: pointer; } button:hover { border-color: var(--acc); } button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+  .row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .checks label { display: inline-flex; gap: 4px; margin-right: 10px; grid-template-columns: none; }
+</style>
+</head>
+<body>
+<main>
+  <svg id="stage" viewBox="0 0 1280 720" role="img" aria-label="Zara character preview"></svg>
+  <div id="status">loading…</div>
+</main>
+<aside>
+  <h1>Zara · zara_001</h1>
+  <div style="color:var(--mute)">Rig-driven preview. Serve the repo root and open /preview/.</div>
+
+  <h2>Playback</h2>
+  <div class="row"><button id="play" aria-pressed="true">Pause</button><button id="reset">Reset all</button>
+    <select id="cam" aria-label="Camera"><option value="full">Full body</option><option value="mid">Waist up</option><option value="face">Close-up</option></select></div>
+
+  <h2>Body shape</h2>
+  <div id="shapeSliders"></div>
+  <div class="row"><button id="shapeReset">Reset shape</button><button id="shapeSave">Save to Zara</button><button id="shapeCopy">Copy shape</button></div>
+  <textarea id="shapeJson" readonly rows="3" aria-label="Shape values" style="width:100%;margin-top:6px;font:12px monospace"></textarea>
+
+  <h2>Expression</h2>
+  <div class="row"><select id="expr" aria-label="Expression"></select></div>
+  <div id="exprSliders"></div>
+
+  <h2>Mouth / viseme</h2>
+  <div class="row" id="visemes"></div>
+
+  <h2>Eyes</h2>
+  <div class="row" id="blinks"></div>
+  <div id="eyeSliders"></div>
+
+  <h2>Head & body</h2>
+  <div id="bodySliders"></div>
+
+  <h2>Hands</h2>
+  <label>Left hand <select id="handL"></select><span></span></label>
+  <label>Right hand <select id="handR"></select><span></span></label>
+
+  <h2>Gestures & actions</h2>
+  <div class="row" id="gestures"></div>
+
+  <h2>Hair</h2>
+  <div id="hairSliders"></div>
+
+  <h2>Layers</h2>
+  <div class="checks" id="layers"></div>
+</aside>
+<script type="module">
+import { createCharacter } from "../engine/character.js";
+import { createScene } from "../engine/scene.js";
+import { DomRenderer } from "../adapters/svg/svg.js";
+import { EXPRESSION_NAMES } from "../systems/expressions.js";
+import { VISEME_NAMES } from "../systems/mouth.js";
+import { HAND_POSE_NAMES } from "../systems/hands.js";
+import { GESTURES, ACTIONS } from "../systems/gestures.js";
+import { SCHEMA } from "../engine/pose.js";
+import { SHAPE, SHAPE_KEYS, applyShape } from "../systems/body.js";
+
+const [spec, pal] = await Promise.all(["spec.json", "palette.json"].map((f) => fetch(`../characters/zara/${f}`, { cache: "no-store" }).then((r) => r.json())));
+const ID = "zara_001", LOOP = 20, $ = (id) => document.getElementById(id);
+const zara = createCharacter(spec, pal, { id: ID });
+const renderer = new DomRenderer($("stage"));
+const CAMS = { full: { x: 0, y: -330, zoom: 0.95 }, mid: { x: 0, y: -440, zoom: 1.7 }, face: { x: 0, y: -545, zoom: 3.2 } };
+
+// manual base pose + timed events; scene is rebuilt (and physics re-baked) when they change
+const manual = {}; let events = [], scene, t = 0, playing = true, last = performance.now(), hidden = new Set(), dirty = true, rebuildTimer = 0;
+function rebuild() {
+  scene = createScene({ duration: LOOP, fps: 24 }).addCharacter(zara, { base: { ...manual }, seed: 4 });
+  for (const e of events) e(scene);
+  scene.camera(Object.fromEntries(Object.entries(CAMS[$("cam").value]).map(([k, v]) => [k, [[0, v]]])));
+  const t0 = performance.now(); scene.bake(); $("status").dataset.bake = Math.round(performance.now() - t0);
+  dirty = false;
+}
+const schedule = () => { clearTimeout(rebuildTimer); rebuildTimer = setTimeout(() => { dirty = true; }, 120); };
+
+function slider(parent, key, labelText = key) {
+  const [def, min, max] = SCHEMA[key], step = (max - min) / 200;
+  const l = document.createElement("label"), inp = Object.assign(document.createElement("input"), { type: "range", min, max, step, value: def }), out = document.createElement("output");
+  l.append(labelText, inp, out); out.value = (+def).toFixed(2); inp.setAttribute("aria-label", labelText);
+  inp.oninput = () => { manual[key] = +inp.value; out.value = (+inp.value).toFixed(2); schedule(); };
+  $(parent).append(l); sliders.push([inp, out, key]);
+}
+const sliders = [];
+const button = (parent, text, fn) => { const b = Object.assign(document.createElement("button"), { textContent: text }); b.onclick = fn; $(parent).append(b); };
+const at = () => (t + 0.05) % LOOP;
+
+for (const e of EXPRESSION_NAMES) $("expr").append(new Option(e, e));
+$("expr").onchange = () => { const name = $("expr").value, when = at(); events.push((s) => s.setExpression(ID, name, +$("exprIntensity").value, 0.35, { at: when })); dirty = true; };
+{ const l = document.createElement("label"), i = Object.assign(document.createElement("input"), { id: "exprIntensity", type: "range", min: 0, max: 1.2, step: 0.05, value: 1 }), o = document.createElement("output"); o.value = "1.00"; i.oninput = () => (o.value = (+i.value).toFixed(2)); i.onchange = () => $("expr").onchange(); l.append("Intensity", i, o); $("exprSliders").append(l); }
+for (const v of VISEME_NAMES) button("visemes", v, () => { const when = at(); events.push((s) => s.setViseme(ID, v, 0.6, { at: when })); dirty = true; });
+for (const b of ["natural", "half", "double", "long"]) button("blinks", `blink: ${b}`, () => { const when = at(); events.push((s) => s.blink(ID, { at: when, type: b })); dirty = true; });
+["gaze.x", "gaze.y", "eye.open.L", "eye.open.R", "eye.lid.L", "eye.lid.R", "brow.raise.L", "brow.raise.R", "eye.pupil", "eye.sparkle"].forEach((k) => slider("eyeSliders", k));
+["body.yaw", "head.yaw", "head.pitch", "head.roll", "body.lean", "body.leanFwd", "body.twist", "body.crouch", "arm.L.y", "arm.R.y", "arm.L.z", "arm.R.z"].forEach((k) => slider("bodySliders", k));
+["hair.wind"].forEach((k) => slider("hairSliders", k));
+// body shape: multipliers on the authored body (1 = default Zara); applied to the rig, scene re-baked
+const SHAPE_LABELS = { height: "Height (legs)", head: "Head size", shoulders: "Shoulders", weight: "Weight", bust: "Bust", waist: "Waist", hips: "Hips", thighs: "Thighs", arms: "Arms" };
+const shapeInputs = {};
+const showShape = () => { $("shapeJson").value = JSON.stringify({ shape: Object.fromEntries(Object.entries(SHAPE).map(([k, v]) => [k, +v.toFixed(2)])) }); };
+for (const [key, [def, min, max]] of Object.entries(SHAPE_KEYS)) {
+  const l = document.createElement("label"), inp = Object.assign(document.createElement("input"), { type: "range", min, max, step: 0.01, value: SHAPE[key] }), out = document.createElement("output");
+  l.append(SHAPE_LABELS[key], inp, out); out.value = (+inp.value).toFixed(2); inp.setAttribute("aria-label", SHAPE_LABELS[key]);
+  inp.oninput = () => { spec.shape = { ...SHAPE, [key]: +inp.value }; applyShape(spec.shape); out.value = (+inp.value).toFixed(2); showShape(); schedule(); };
+  $("shapeSliders").append(l); shapeInputs[key] = [inp, out];
+}
+$("shapeReset").onclick = () => { spec.shape = {}; applyShape({}); for (const k in shapeInputs) { shapeInputs[k][0].value = SHAPE[k]; shapeInputs[k][1].value = SHAPE[k].toFixed(2); } showShape(); dirty = true; };
+$("shapeCopy").onclick = async () => { showShape(); try { await navigator.clipboard.writeText($("shapeJson").value); $("shapeCopy").textContent = "Copied"; } catch { $("shapeJson").select(); } setTimeout(() => ($("shapeCopy").textContent = "Copy shape"), 1200); };
+// Save writes spec.json through tools/serve.py, so the shape is Zara's default everywhere (sheets, videos, tests)
+$("shapeSave").onclick = async () => {
+  const b = $("shapeSave");
+  try { const r = await fetch("/save-shape", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shape: SHAPE }) }); b.textContent = r.ok ? "Saved ✓" : `Save failed (${r.status})`; }
+  catch { b.textContent = "Save failed (run python tools/serve.py)"; }
+  setTimeout(() => (b.textContent = "Save to Zara"), 2000);
+};
+showShape();
+for (const s of ["L", "R"]) { for (const h of HAND_POSE_NAMES) $(`hand${s}`).append(new Option(h, h)); $(`hand${s}`).value = "relaxed"; $(`hand${s}`).onchange = (e) => { manual[`hand.${s}.pose`] = e.target.value; dirty = true; }; }
+for (const g of Object.keys(GESTURES)) button("gestures", g, () => { const when = at(); events.push((s) => s.gesture(ID, g, { at: when, duration: g === "wave" ? 2.5 : 2 })); dirty = true; });
+button("gestures", "jump", () => { const when = at(); events.push((s) => s.action(ID, "jump", { at: when, duration: 1.2 })); dirty = true; });
+// sit down, stay seated, stand up: stand starts (eased in) while the seated pose is still held, so there is no pop
+button("gestures", "sit", () => { const when = at(); events.push((s) => s.action(ID, "sit", { at: when, duration: 2.2, hold: 2.8 }).action(ID, "stand", { at: when + 4.5, duration: 1.8 })); dirty = true; });
+for (const [name, prefix] of [["hair", "hair"], ["eyes", "eye"], ["brows", "brow"], ["mouth", "mouth"], ["hands", "hand"], ["vest", "vest"], ["sleeves", "sleeve"], ["shirt", "shirt"], ["tie", "tie"], ["skirt", "skirt"], ["legs", "leg"], ["socks", "sock"], ["shoes", "shoe"], ["face", "face"]]) {
+  const l = document.createElement("label"), c = Object.assign(document.createElement("input"), { type: "checkbox", checked: true });
+  c.onchange = () => { const ids = [`${ID}.${prefix}`]; for (const id of ids) c.checked ? hidden.delete(id) : hidden.add(id); };
+  l.append(c, name); $("layers").append(l);
+}
+$("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; $("play").setAttribute("aria-pressed", playing); };
+$("reset").onclick = () => { for (const k in manual) delete manual[k]; events = []; for (const [i, o, k] of sliders) { i.value = SCHEMA[k][0]; o.value = (+SCHEMA[k][0]).toFixed(2); } $("handL").value = $("handR").value = "relaxed"; dirty = true; };
+$("cam").onchange = () => { dirty = true; };
+
+const times = [];
+function frame(now) {
+  if (dirty) rebuild();
+  if (playing) t = (t + Math.min(0.1, (now - last) / 1000)) % LOOP;
+  last = now;
+  const t0 = performance.now();
+  renderer.render(scene.drawAt(t), hidden);
+  times.push(performance.now() - t0); if (times.length > 60) times.shift();
+  const sorted = [...times].sort((a, b) => a - b);
+  $("status").textContent = `t ${t.toFixed(2)} s · frame ${sorted[sorted.length >> 1].toFixed(1)} ms median · bake ${$("status").dataset.bake} ms · ${zara.draw(scene.poseAt(ID, t), {}).diag?.join("; ") || "no warnings"}`;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

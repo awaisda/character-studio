@@ -1,0 +1,14 @@
+{
+  "name": "character-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "2.5D vector character rig and animation engine (Zara, modern anime).",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "preview": "python tools/serve.py",
+    "sheets": "python tools/render.py sheets",
+    "demo": "python tools/render.py demo"
+  }
+}

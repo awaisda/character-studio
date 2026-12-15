@@ -1,0 +1,55 @@
+{
+  "title": "Zara animation demo",
+  "duration": 15, "fps": 24, "width": 1280, "height": 720,
+  "scenes": [
+    { "n": 1, "from": 0, "to": 3, "name": "Idle", "notes": "breathing, natural blinks, saccades, hair sway; full-body camera" },
+    { "n": 2, "from": 3, "to": 6, "name": "Greeting", "notes": "Urdu line with phonetic lip-sync, happy, head motion, talking hand" },
+    { "n": 3, "from": 6, "to": 9, "name": "Wave", "notes": "left-hand wave with articulated fingers, excited" },
+    { "n": 4, "from": 9, "to": 12, "name": "Surprise", "notes": "wide eyes, raised brows, round mouth, startle with both hands, settle" },
+    { "n": 5, "from": 12, "to": 15, "name": "Turn and smile", "notes": "head and torso turn with hair follow-through, back to camera, confident smile, hold" }
+  ],
+  "dialogue": { "roman": "Hello! Mera naam Zara hai. Aap se mil kar khushi hui!", "script": "ہیلو! میرا نام زارا ہے۔ آپ سے مل کر خوشی ہوئی!", "voice": "ur-PK-UzmaNeural", "lang": "ur", "at": 3.0 },
+  "camera": {
+    "x":    [[0, 0], [15, 0]],
+    "y":    [[0, -332], [2.6, -332], [3.2, -452, "inOut"], [5.7, -452], [6.25, -398, "inOut"], [8.9, -398], [9.15, -470, "out"], [11.6, -462], [12.1, -440, "inOut"], [15, -440]],
+    "zoom": [[0, 0.95], [2.6, 0.95], [3.2, 1.75, "inOut"], [5.7, 1.75], [6.25, 1.22, "inOut"], [8.9, 1.22], [9.15, 1.72, "out"], [11.6, 1.66], [12.1, 1.5, "inOut"], [15, 1.5]]
+  },
+  "characters": [
+    { "id": "zara_001", "seed": 5, "events": [
+      { "type": "expression", "name": "happy", "intensity": 0.25, "duration": 0.01, "at": 0 },
+      { "type": "key", "key": "hair.wind", "keys": [[0, 0.45], [2.8, 0.45], [3.6, 0.12], [15, 0.12]] },
+      { "type": "look", "at": 1.0, "yaw": 9, "pitch": -2, "gx": 0.35, "gy": -0.1, "duration": 0.5 },
+      { "type": "look", "at": 2.2, "yaw": 0, "pitch": 0, "gx": 0, "gy": 0, "duration": 0.45 },
+      { "type": "expression", "name": "happy", "intensity": 1, "duration": 0.4, "at": 2.6 },
+
+      { "type": "visemeTrack", "cues": "dialogue", "at": 3.0, "offset": -0.02 },
+      { "type": "gesture", "name": "talk", "s": "R", "at": 3.35, "duration": 2.5, "fade": 0.4 },
+      { "type": "look", "at": 3.0, "yaw": 5, "pitch": -4, "duration": 0.3 },
+      { "type": "look", "at": 3.55, "yaw": -4, "pitch": 2, "duration": 0.35 },
+      { "type": "look", "at": 4.15, "yaw": -2, "pitch": 4, "duration": 0.25 },
+      { "type": "look", "at": 4.75, "yaw": 4, "pitch": -2, "duration": 0.35 },
+      { "type": "look", "at": 5.6, "yaw": 0, "pitch": 0, "duration": 0.4 },
+      { "type": "key", "key": "head.roll", "keys": [[3.0, 0], [3.4, -4], [4.4, 3], [5.6, -3], [6.2, 5], [8.8, 5], [9.0, 0]] },
+      { "type": "blink", "at": 3.48 },
+      { "type": "blink", "at": 4.62 },
+
+      { "type": "expression", "name": "excited", "intensity": 0.75, "duration": 0.35, "at": 5.95 },
+      { "type": "gesture", "name": "wave", "s": "L", "at": 6.0, "duration": 2.9, "fade": 0.3 },
+      { "type": "key", "key": "body.lean", "keys": [[5.9, 0], [6.4, -3], [8.8, -3], [9.0, 0]] },
+
+      { "type": "blink", "at": 8.93, "kind": "half" },
+      { "type": "expression", "name": "surprised", "intensity": 1.0, "duration": 0.12, "at": 9.04 },
+      { "type": "gesture", "name": "surprise", "at": 9.0, "duration": 2.7, "fade": 0.15 },
+      { "type": "key", "key": "head.pitch", "keys": [[8.95, 0], [9.0, 3], [9.15, -7], [10.2, -5], [11.6, 0]] },
+      { "type": "expression", "name": "curious", "intensity": 0.7, "duration": 0.6, "at": 11.1 },
+
+      { "type": "key", "key": "head.yaw", "keys": [[11.9, 0], [12.4, -42], [13.05, -42], [13.5, 4], [13.75, 0]] },
+      { "type": "key", "key": "body.yaw", "keys": [[11.95, 0], [12.5, -22], [13.1, -22], [13.6, 2], [13.9, 0]] },
+      { "type": "expression", "name": "neutral", "intensity": 1, "duration": 0.4, "at": 12.0 },
+      { "type": "expression", "name": "smug", "intensity": 0.45, "duration": 0.3, "at": 13.35 },
+      { "type": "expression", "name": "happy", "intensity": 0.8, "duration": 0.35, "at": 13.5 },
+      { "type": "gesture", "name": "handOnHip", "s": "L", "at": 12.9, "duration": 3.0, "fade": 0.45 },
+      { "type": "blink", "at": 14.0 }
+    ] }
+  ]
+}

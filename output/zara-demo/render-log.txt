@@ -1,0 +1,60 @@
+[11:54:03] svg frames: 4.3s exit=0
+  $ node tools/render.mjs examples/zara-demo.timeline.json output\zara-demo
+  | {"frames":360,"bake_ms":403.8,"frame_ms_median":5.31,"frame_ms_p95":10.8,"frame_ms_max":53.95,"heap_mb":51.8,"rss_mb":159.7,"drawlist_errors":0,"first_errors":[]}
+[11:55:40] png frames: 96.1s exit=0
+  $ C:\Python315\python.exe tools/raster.py output\zara-demo\svg output\zara-demo\frames
+  | rasterized 360 frames in 92.9s
+[11:55:54] encode: 14.4s exit=0
+  $ ffmpeg -v error -y -framerate 24 -i output\zara-demo\frames\%04d.png -i output\zara-demo\audio\speech.wav -filter_complex [1:a]adelay=3000|3000,apad[a] -map 0:v -map [a] -t 15 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart output\zara-demo\zara-demo.mp4
+[11:55:55] probe: 0.6s exit=0
+  $ ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,duration -of json output\zara-demo\zara-demo.mp4
+  |             "duration": "15.000000",
+  |             "nb_frames": "360"
+  |         },
+  |         {
+  |             "codec_name": "aac",
+  |             "codec_type": "audio",
+  |             "r_frame_rate": "0/0",
+  |             "duration": "15.000000",
+  |             "nb_frames": "353"
+  |         }
+  |     ]
+  | }
+summary: {
+ "perf": {
+  "frames": 360,
+  "bake_ms": 403.8,
+  "frame_ms_median": 5.31,
+  "frame_ms_p95": 10.8,
+  "frame_ms_max": 53.95,
+  "heap_mb": 51.8,
+  "rss_mb": 159.7,
+  "drawlist_errors": 0,
+  "first_errors": []
+ },
+ "seconds": {
+  "svg": 4.3,
+  "png": 96.1,
+  "encode": 14.4
+ },
+ "probe": {
+  "streams": [
+   {
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 1280,
+    "height": 720,
+    "r_frame_rate": "24/1",
+    "duration": "15.000000",
+    "nb_frames": "360"
+   },
+   {
+    "codec_name": "aac",
+    "codec_type": "audio",
+    "r_frame_rate": "0/0",
+    "duration": "15.000000",
+    "nb_frames": "353"
+   }
+  ]
+ }
+}
