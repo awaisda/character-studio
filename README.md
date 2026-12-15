@@ -28,12 +28,11 @@ There is no `npm install` step. Speech (`edge-tts`) needs internet and sends the
 |---|---|
 | Tests | `npm test` and `python tests/test_lipsync.py` |
 | Preview studio (Zara only) | `python tools/serve.py`, then open http://localhost:8765/preview/ |
-| Model sheets, step 1 (SVG) | `node tools/sheets.mjs` |
-| Model sheets, step 2 (PNG) | `python tools/shot_batch.py characters/zara/model-sheet 1` |
+| Model sheets (SVG and PNG) | `npm run sheets` |
 | Lip-sync cues | `python lipsync/lipsync.py --out DIR --roman "..." --script "..." --lang ur` |
-| 15 s demo video | `python tools/render.py` (writes `output/zara-demo/`) |
+| 15 s demo video | `npm run demo` (writes `output/zara-demo/`) |
 
-`npm test` takes about a minute. For another character's sheets, set `CHAR` first (PowerShell: `$env:CHAR="mira"`, sh: `export CHAR=mira`) and change the folder in step 2.
+`npm test` takes about a minute. `npm run sheets` makes Zara's sheets; for another character set `CHAR` first (PowerShell: `$env:CHAR="mira"`, sh: `export CHAR=mira`).
 
 ## Reference pictures
 
@@ -76,7 +75,6 @@ Layer priority, highest first: constraints (schema clamps) > scripted keys and a
 
 - Lip-sync reads romanised text plus TTS word timings. It does not recognise phonemes from audio, and Urdu and Hindi spelling makes it an estimate. Rhubarb was not downloaded, because that needs your approval.
 - It is 2.5D: features are flat shapes placed on a 3D head frame. Extreme angles (above about 70°) show small occlusion errors, such as the ear through the hair.
-- The three characters share one outfit design and are all young women. The `outfit` list in each `spec.json` is out of date and does not describe what is drawn.
-- The nose line is drawn incomplete, and the browser console reports a malformed SVG path for it.
+- The three characters share one outfit design and are all young women.
 - The preview studio shows Zara only.
 - Walk, run, sit and jump exist as actions but have not been checked in video.
