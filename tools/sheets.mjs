@@ -1,6 +1,6 @@
 // Model sheets for Zara, all drawn by the live rig (same character in every view).
 // usage: node tools/sheets.mjs [outDir]   -> SVG files; tools/shot_batch.py turns them into PNG.
-import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, readFileSync, readdirSync, mkdirSync } from "node:fs";
 import { createCharacter } from "../engine/character.js";
 import { toSvg } from "../adapters/svg/svg.js";
 import { EXPRESSION_NAMES, expressionParams } from "../systems/expressions.js";
@@ -10,24 +10,27 @@ import { validateDrawList } from "../engine/drawlist.js";
 import { skeleton } from "../systems/body.js";
 import { defaultPose } from "../engine/pose.js";
 import { handBasis } from "../systems/hands.js";
+import { loadCharacter } from "./character.mjs";
+import { garments, fitCamera } from "./garments.mjs";
 
 const root = new URL("../", import.meta.url);
 const CHAR = process.env.CHAR || "zara";
-const spec = JSON.parse(readFileSync(new URL(`characters/${CHAR}/spec.json`, root)));
-const pal = JSON.parse(readFileSync(new URL(`characters/${CHAR}/palette.json`, root)));
+const { spec, palette: pal } = loadCharacter(CHAR);
 const out = process.argv[2] || `characters/${CHAR}/model-sheet`;
 mkdirSync(out, { recursive: true });
 let n = 0;
 const inst = () => createCharacter(spec, pal, { id: `s${n++}` });
 const BG = "#F3F5F7";
-// head height moved with the 6.5-head proportions; head cameras follow the rig instead of fixed numbers
+// head cameras follow this character's own height: making it applies its body sliders before the skeleton is read
+createCharacter(spec, pal);
 const HC = skeleton(defaultPose()).head.center[1], DY = HC + 561;
-const TY = skeleton(defaultPose()).neckBase[1] + 10; // ribbon tie height
 const label = (x, y, t, size = 15) => `<text x="${x}" y="${y}" font-family="Segoe UI, Arial" font-size="${size}" fill="#3a3a44" text-anchor="middle">${t}</text>`;
-const title = (t) => `<text x="24" y="34" font-family="Segoe UI, Arial" font-size="22" font-weight="600" fill="#22222a">${t}</text><text x="1256" y="34" font-family="Segoe UI, Arial" font-size="13" fill="#6a6a78" text-anchor="end">${spec.name} · ${spec.id} · rig-rendered</text>`;
+const NAME = spec.name.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const title = (t) => `<text x="24" y="34" font-family="Segoe UI, Arial" font-size="22" font-weight="600" fill="#22222a">${t}</text><text x="1256" y="34" font-family="Segoe UI, Arial" font-size="13" fill="#6a6a78" text-anchor="end">${NAME} · ${spec.id} · rig-rendered</text>`;
 const errors = [];
 const draw = (pose, camera) => { const r = inst().draw(pose, { camera }); errors.push(...validateDrawList(r.items)); return r; };
-const BODY = ["sleeve", "jacket", "shirt", "hand", "leg", "shoe", "trousers", "watch", "groundShadow"];
+// the crops end at the chest: no legs, hands or ground, but the shirt and sleeves stay, or the shoulders look bare
+const BODY = ["hand", "leg", "sock", "shoe", "skirt", "pants", "groundShadow"];
 const headOnly = (r) => ({ ...r, items: r.items.filter((it) => it.kind !== "path" || !BODY.some((b) => it.id.includes(b))) });
 const save = (name, layers, extra = "", opts = {}) => writeFileSync(`${out}/${name}.svg`, toSvg(layers, { background: BG, overlay: extra, ...opts }));
 
@@ -51,7 +54,7 @@ const grid = (items, cols, w, h, cam, opts = {}) => items.map(([name, pose], i) 
 const sheet = (name, t, body) => writeFileSync(`${out}/${name}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="${BG}"/>${title(t)}${body}</svg>`);
 
 // E: 20 expressions (5 x 4)
-sheet("expressions", "E · Expressions (20, rig-driven)", grid(EXPRESSION_NAMES.map((e) => [e, expressionParams(e, 1)]), 5, 240, 155, { x: 0, y: -545 + DY, zoom: 1.05, cy: 70 }, { headOnly: true }));
+sheet("expressions", "E · Expressions (20, rig-driven)", grid(EXPRESSION_NAMES.map((e) => [e, expressionParams(e, 1)]), 5, 240, 155, { x: 0, y: -545 + DY, zoom: 0.95, cy: 72 }, { headOnly: true }));
 
 // F: 12 eye states (4 x 3), close on the eyes
 const eyes = [["neutral", {}], ["happy", expressionParams("happy")], ["angry", expressionParams("angry")], ["sad", expressionParams("sad")], ["surprised", expressionParams("surprised")], ["sleepy", expressionParams("sleepy")],
@@ -79,16 +82,16 @@ const hairParts = [["back mass + locks", ["hair.back"]], ["side locks + temples"
 const hairCam = { x: 0, y: -545 + DY, zoom: 1.55, cy: 140 };
 sheet("hair-construction", "I · Hair construction (independent layers)", grid(hairParts.map(([n], i) => [n, { "body.yaw": i === 7 ? 160 : 30 }]), 4, 300, 320, hairCam, { filter: hairParts.map(([, f]) => f) }));
 
-// J: clothing construction
-const clothParts = [["sweater vest", ["vest"]], ["shirt + collar", ["shirt"]], ["short sleeves", ["sleeve"]], ["pleated skirt", ["skirt"]], ["loafers", ["shoe"]], ["ribbon tie", ["tie"]], ["knee socks", ["sock"]], ["all garments", ["vest", "shirt", "sleeve", "skirt", "sock", "shoe", "tie"]]];
-const clothCams = [[-462, 0.82, 160], [-462, 0.82, 160], [-440, 0.66, 160], [-200, 0.5, 160], [-10, 3.2, 150], [-315, 3.4, 150], [-150, 0.9, 150], [-340, 0.44, 160]];
-sheet("clothing-construction", "J · Clothing construction (separate garments)", clothParts.map(([n, f], i) => {
-  const x = 20 + (i % 4) * 310, y = 50 + Math.floor(i / 4) * 330, [cy0, zoom, cy] = clothCams[i];
-  const camX = 0, camY = i === 5 ? TY : cy0;
-  let r = draw({ ...apose, "body.yaw": 20 }, { x: camX, y: camY, zoom, cx: 150, cy });
-  r = { ...r, items: r.items.filter((it) => it.kind !== "path" || f.some((q) => it.id.includes(q))) };
-  return cell([r], x, y, 300, 320, n);
-}).join(""));
+// J: clothing construction — one cell per garment that is really worn, then all of them
+const unit = { x: 0, y: 0, zoom: 1, cx: 0, cy: 0 };
+const worn = garments(draw({}, unit).items, spec.outfit);
+/** One cell showing only the items `has` accepts, framed to fill it. */
+const wornCell = (has, pose, x, y, w, h, name) => {
+  const pick = (cam) => { const r = draw(pose, cam); return { ...r, items: r.items.filter(has) }; };
+  return cell([pick(fitCamera(pick(unit).items, w, h))], x, y, w, h, name);
+};
+sheet("clothing-construction", "J · Clothing construction (separate garments)", [...worn, { name: "All garments", has: (it) => worn.some((g) => g.has(it)) }]
+  .map((g, i) => wornCell(g.has, { ...apose, "body.yaw": 20 }, 20 + (i % 4) * 310, 50 + Math.floor(i / 4) * 330, 300, 320, g.name)).join(""));
 
 // Character sheet in the classic anime settei layout: 3-view, colour key, expressions, details
 {
@@ -99,27 +102,25 @@ sheet("clothing-construction", "J · Clothing construction (separate garments)",
   const head = (pose, cx, cy, z = 1.25) => headOnly(draw(pose, { x: 0, y: HC, zoom: z, cx, cy }));
   const box = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#3a3a44" stroke-width="1"/>`;
   const txt = (x, y, t, size = 13, anchor = "start", weight = 400) => `<text x="${x}" y="${y}" font-family="Segoe UI, Arial" font-size="${size}" font-weight="${weight}" fill="#22222a" text-anchor="${anchor}">${t}</text>`;
-  const keys = [["Hair", pal.hair], ["Eyes", pal.iris], ["Skin", pal.skin], ["Sweater vest", pal.vest], ["Shirt", pal.shirt], ["Ribbon tie", pal.tie], ["Skirt", pal.skirt], ["Socks", pal.socks], ["Loafers", pal.shoes]];
+  const keys = [["Hair", pal.hair], ["Eyes", pal.iris], ["Skin", pal.skin], ...worn.map((g) => [g.name, g.colour])];
   const swatches = keys.map(([n, c], i) => `<rect x="26" y="${262 + i * 30}" width="34" height="20" fill="${c}" stroke="#0004"/>` + txt(70, 277 + i * 30, `${n} <tspan fill="#777" font-size="11">${c}</tspan>`, 12)).join("");
   const exprs = [["happy", 0.9], ["smug", 0.9], ["surprised", 1], ["angry", 0.9]];
-  const exprCells = exprs.map(([e, v], i) => cell([head({ ...expressionParams(e, v), "head.yaw": 12 }, 130, 70, 0.9)], 1000, 60 + i * 152, 260, 146, e)).join("");
-  const watchP = { ...defaultPose(), ...apose, "body.yaw": 20 }, wl = skeleton(watchP).wristL;
-  const detail = (layers, x, name) => cell(layers, x, 560, 95, 140, name);
-  const only = (r, f) => ({ ...r, items: r.items.filter((it) => it.kind !== "path" || f.some((q) => it.id.includes(q))) });
-  const details = detail([only(draw({ "body.yaw": 70 }, { x: 0, y: -8, zoom: 1.7, cx: 45, cy: 60 }), ["shoeL", "shoeR"])], 26, "loafer") +
-    detail([only(draw({}, { x: 0, y: TY, zoom: 3, cx: 48, cy: 62 }), ["tie", "shirt", "vest"])], 128, "tie") +
-    detail([only(draw({}, { x: 0, y: -300, zoom: 0.9, cx: 48, cy: 62 }), ["skirt"])], 230, "skirt");
-  const portrait = cell([head({ ...expressionParams("happy", 0.6), "head.yaw": 18, "gaze.x": -0.3 }, 105, 88, 1.15)], 26, 64, 210, 170, "");
+  const exprCells = exprs.map(([e, v], i) => cell([head({ ...expressionParams(e, v), "head.yaw": 12 }, 130, 58, 0.85)], 1000, 60 + i * 152, 260, 146, e)).join("");
+  // shoes, the tie (or the top when there is none) and the skirt or trousers
+  const by = (re) => worn.find((g) => re.test(g.name)), shown = [by(/Loafers/), by(/tie/) ?? worn[0], by(/skirt|Trousers/)];
+  const details = shown.map((g, i) => wornCell(g.has, { "body.yaw": i ? 0 : 70 }, 26 + i * 102, 560, 95, 140, g.name)).join("");
+  const portrait = cell([head({ ...expressionParams("happy", 0.6), "head.yaw": 18, "gaze.x": -0.3 }, 105, 76, 1.05)], 26, 64, 210, 170, "");
   const body = [front, side, back].map((r) => toSvg([r], { width: W, height: H })).map((svg) => svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")).join("");
   writeFileSync(`${out}/character-sheet.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#FAFAF8"/>` +
-    txt(26, 44, spec.name, 30, "start", 700) + txt(112, 44, `${spec.id} · character sheet / 3-view`, 14) +
+    txt(26, 44, `${NAME}<tspan dx="14" font-size="14" font-weight="400">${spec.id} · 3-view</tspan>`, 30, "start", 700) +
     portrait + txt(26, 252, "Colour key", 13, "start", 600) + swatches +
-    [["FRONT", 420], ["SIDE", 610], ["BACK", 805]].map(([t, x]) => txt(x, 50, t, 14, "middle", 600)).join("") +
+    [["FRONT", 420], ["SIDE", 610], ["BACK", 805]].map(([t, x]) => txt(x, 696, t, 14, "middle", 600)).join("") +
     `<line x1="320" y1="${372 + 318 * 0.9}" x2="900" y2="${372 + 318 * 0.9}" stroke="#0002"/>` + body +
     txt(1000, 50, "Expressions", 13, "start", 600) + exprCells + txt(26, 552, "Details", 13, "start", 600) + details + `</svg>`);
 }
 
-// palette strip
-const sw = Object.entries(pal).slice(0, 40).map(([k, v], i) => `<rect x="${30 + (i % 10) * 124}" y="${70 + Math.floor(i / 10) * 150}" width="100" height="70" rx="8" fill="${v}" stroke="#0002"/>` + label(80 + (i % 10) * 124, 160 + Math.floor(i / 10) * 150, k, 12) + label(80 + (i % 10) * 124, 176 + Math.floor(i / 10) * 150, v, 11)).join("");
+// palette strip: only colours that some sheet above really draws
+const drawn = readdirSync(out).filter((f) => f.endsWith(".svg") && f !== "palette.svg").map((f) => readFileSync(`${out}/${f}`, "utf8")).join("").toUpperCase();
+const sw = Object.entries(pal).filter(([, v]) => drawn.includes(v.toUpperCase())).slice(0, 50).map(([k, v], i) => `<rect x="${30 + (i % 10) * 124}" y="${70 + Math.floor(i / 10) * 125}" width="100" height="70" rx="8" fill="${v}" stroke="#0002"/>` + label(80 + (i % 10) * 124, 160 + Math.floor(i / 10) * 125, k, 12) + label(80 + (i % 10) * 124, 176 + Math.floor(i / 10) * 125, v, 11)).join("");
 writeFileSync(`${out}/palette.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="${BG}"/>${title("Palette")}${sw}</svg>`);
 console.log(errors.length ? `DrawList errors: ${errors.slice(0, 8).join("; ")}` : "all sheets valid");
