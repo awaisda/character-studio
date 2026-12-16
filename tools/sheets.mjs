@@ -16,6 +16,8 @@ import { garments, fitCamera } from "./garments.mjs";
 const root = new URL("../", import.meta.url);
 const CHAR = process.env.CHAR || "zara";
 const { spec, palette: pal } = loadCharacter(CHAR);
+const variant = process.env.CHAR_OUTFIT || process.env.CHAR_HAIR;
+if (variant && !process.argv[2]) { console.error("CHAR_OUTFIT / CHAR_HAIR is set: give an output folder, or the sheets of the normal look are overwritten"); process.exit(1); }
 const out = process.argv[2] || `characters/${CHAR}/model-sheet`;
 mkdirSync(out, { recursive: true });
 let n = 0;
@@ -48,13 +50,24 @@ const grid = (items, cols, w, h, cam, opts = {}) => items.map(([name, pose], i) 
   const x = 20 + (i % cols) * (w + 10), y = 50 + Math.floor(i / cols) * (h + 10);
   let r = draw(pose, { ...cam, cx: w / 2, cy: cam.cy });
   if (opts.headOnly) r = headOnly(r);
-  if (opts.filter) { const f = opts.filter[i]; r = { ...r, items: r.items.filter((it) => it.kind !== "path" || f.some((x) => it.id.includes(x))) }; }
+  if (opts.filter) { const f = opts.filter[i]; r = { ...r, items: r.items.filter((it) => it.kind !== "path" || !it.id.includes("hoodie") && f.some((x) => it.id.includes(x))) }; }
   return cell([r], x, y, w, h, name);
 }).join("");
 const sheet = (name, t, body) => writeFileSync(`${out}/${name}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="${BG}"/>${title(t)}${body}</svg>`);
 
 // E: 20 expressions (5 x 4)
 sheet("expressions", "E · Expressions (20, rig-driven)", grid(EXPRESSION_NAMES.map((e) => [e, expressionParams(e, 1)]), 5, 240, 155, { x: 0, y: -545 + DY, zoom: 0.95, cy: 72 }, { headOnly: true }));
+
+// E2: the expressions that carry a story, large, and each one again at the size of a face in a wide shot
+{
+  const keys = ["happy", "smug", "angry", "sad", "surprised", "worried"], small = [72, 48, 32];
+  const face = (e, w, h, zoom) => toSvg([headOnly(draw(expressionParams(e, 1), { x: 0, y: HC, zoom, cx: w / 2, cy: h * 0.48 }))], { width: w, height: h, background: "#FFFFFF" });
+  const at = (svg, x, y) => svg.replace("<svg ", `<svg x="${x}" y="${y}" `);
+  sheet("expressions-large", "E2 · Key expressions, large and at video size", keys.map((e, i) => {
+    const x = 20 + (i % 3) * 418, y = 50 + Math.floor(i / 3) * 332;
+    return at(face(e, 300, 296, 2.6), x, y) + label(x + 150, y + 316, e, 17) + small.map((s, j) => at(face(e, s, s, s / 125), x + 310, y + [0, 90, 156][j]) + label(x + 310 + s / 2, y + [0, 90, 156][j] + s + 11, `${s} px`, 9)).join("");
+  }).join(""));
+}
 
 // F: 12 eye states (4 x 3), close on the eyes
 const eyes = [["neutral", {}], ["happy", expressionParams("happy")], ["angry", expressionParams("angry")], ["sad", expressionParams("sad")], ["surprised", expressionParams("surprised")], ["sleepy", expressionParams("sleepy")],
@@ -77,8 +90,8 @@ const hands = HAND_POSE_NAMES.map((h, i) => {
 save("hands", hands, title("H · Hand poses (14, five articulated fingers)") + HAND_POSE_NAMES.map((h, i) => label(100 + (i % 7) * 180, 330 + Math.floor(i / 7) * 290, h)).join(""), { only: new Set(["handR"]) });
 
 // I: hair construction — each layer group alone (hair ids only), then combined
-const hairParts = [["back mass + locks", ["hair.back"]], ["side locks + temples", ["hair.side", "hair.temple"]], ["crown cap", ["hair.cap"]], ["front bangs", ["hair.bang."]],
-  ["shadows", ["hair.bangShadow", "hair.bangShade", "hair.sideL.shade", "hair.sideR.shade", "hair.back.mass"]], ["shine + strands + clip", ["hair.shine", "hair.clip", "hair.ahoge", "hair.strand"]], ["combined", ["hair.", "face", "eye", "brow", "mouth", "nose", "ear", "neck", "blush"]], ["combined, back", ["hair.", "face", "ear", "neck"]]];
+const hairParts = [[spec.head.tails ? "tied hair" : "hanging hair", spec.head.tails ? ["hair.tail"] : ["hair.curtain"]], ["side locks", ["hair.side"]], ["crown", ["hair.shell"]], ["fringe", ["hair.fringe"]],
+  ["crown + fringe", ["hair.shell", "hair.fringe"]], ["shine", ["hair.shine"]], ["combined", ["hair.", "face", "eye", "brow", "mouth", "nose", "ear", "neck", "blush"]], ["combined, back", ["hair.", "face", "ear", "neck"]]];
 const hairCam = { x: 0, y: -545 + DY, zoom: 1.55, cy: 140 };
 sheet("hair-construction", "I · Hair construction (independent layers)", grid(hairParts.map(([n], i) => [n, { "body.yaw": i === 7 ? 160 : 30 }]), 4, 300, 320, hairCam, { filter: hairParts.map(([, f]) => f) }));
 
@@ -107,7 +120,7 @@ sheet("clothing-construction", "J · Clothing construction (separate garments)",
   const exprs = [["happy", 0.9], ["smug", 0.9], ["surprised", 1], ["angry", 0.9]];
   const exprCells = exprs.map(([e, v], i) => cell([head({ ...expressionParams(e, v), "head.yaw": 12 }, 130, 58, 0.85)], 1000, 60 + i * 152, 260, 146, e)).join("");
   // shoes, the tie (or the top when there is none) and the skirt or trousers
-  const by = (re) => worn.find((g) => re.test(g.name)), shown = [by(/Loafers/), by(/tie/) ?? worn[0], by(/skirt|Trousers/)];
+  const by = (re) => worn.find((g) => re.test(g.name)), shown = [by(/Loafers|Sneakers/), by(/tie/) ?? worn[0], by(/skirt|Trousers/)];
   const details = shown.map((g, i) => wornCell(g.has, { "body.yaw": i ? 0 : 70 }, 26 + i * 102, 560, 95, 140, g.name)).join("");
   const portrait = cell([head({ ...expressionParams("happy", 0.6), "head.yaw": 18, "gaze.x": -0.3 }, 105, 76, 1.05)], 26, 64, 210, 170, "");
   const body = [front, side, back].map((r) => toSvg([r], { width: W, height: H })).map((svg) => svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")).join("");

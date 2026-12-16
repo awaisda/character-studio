@@ -4,14 +4,15 @@ const part = (it) => it.id.slice(it.id.indexOf(".") + 1);
 
 /** Drawn items (character.draw(...).items) + spec.outfit -> [{ name, colour, has(item) }], only garments that are drawn. */
 export function garments(items, outfit) {
-  const o = Array.isArray(outfit) ? {} : outfit ?? {}, long = o.top === "cardigan", bare = o.top === "shirt", pants = o.bottom === "pants";
+  const o = Array.isArray(outfit) ? {} : outfit ?? {}, long = o.top === "cardigan", bare = o.top === "shirt", tee = o.top === "tshirt", whole = { hoodie: "Hoodie", kurta: "Kurta" }[o.top], pants = o.bottom === "pants";
   const all = [
-    !bare && [long ? "Cardigan" : "Sweater vest", long ? /^(vest|cardigan|arm[LR]|sleeve)/ : /^vest/, "vest.lit"],
-    ["Shirt", bare ? /^(shirt|sleeve|vest)/ : long ? /^shirt/ : /^(shirt|sleeve)/, bare ? "vest.lit" : "shirt"],
+    whole && [whole, /^(vest|hoodie|kurta|cloth|arm[LR]|sleeve|shirt\.collarBand)/, "vest.lit"],
+    !whole && !bare && !tee && [long ? "Cardigan" : "Sweater vest", long ? /^(vest|cardigan|arm[LR]|sleeve)/ : /^vest/, "vest.lit"],
+    !whole && [tee ? "T-shirt" : "Shirt", bare || tee ? /^(shirt|tshirt|cloth|sleeve|vest)/ : long ? /^shirt/ : /^(shirt|sleeve)/, bare || tee ? "vest.lit" : "shirt"],
     ["Ribbon tie", /^tie/, "tie.loopL"],
     pants ? ["Trousers", /^(pants|leg[LR])/, "legL.lit"] : [o.skirtPattern === "plaid" ? "Plaid skirt" : "Pleated skirt", /^skirt/, "skirt.lit"],
     [o.socks === "ankle" ? "Ankle socks" : "Knee socks", /^sock[LR]/, "sockL"],
-    ["Loafers", /^shoe[LR]/, "shoeL"],
+    [o.shoes === "sneakers" ? "Sneakers" : "Loafers", /^shoe[LR]/, "shoeL"],
   ];
   return all.filter(Boolean).flatMap(([name, re, id]) => {
     const it = items.find((i) => i.kind === "path" && part(i) === id);
