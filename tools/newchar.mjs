@@ -16,7 +16,10 @@ export function newCharacter(from, to, name, o = {}) {
   const data = Object.fromEntries(readdirSync(src).filter((f) => f.endsWith(".json")).map((f) => [f, JSON.parse(readFileSync(`${src}/${f}`, "utf8"))]));
   const spec = data["spec.json"], palette = data["palette.json"], head = data["head.json"];
   Object.assign(spec, o.spec, { id: `${to}_001`, name, shape: { ...spec.shape, ...o.shape } });
-  Object.assign(palette, o.palette); Object.assign(head, o.head); Object.assign(data["reference.json"] ?? {}, o.reference);
+  Object.assign(palette, o.palette);
+  // a hairstyle is a set of tables: the old one's tied hair and ears do not stay behind with new crown tables
+  if (o.head?.crown) { delete head.tails; delete head.ears; if (!o.head.tails) delete spec.hair.tied; }
+  Object.assign(head, o.head); Object.assign(data["reference.json"] ?? {}, o.reference);
   assertData(to, dataErrors({ ...spec, head }, palette));
   // the hair and eye names follow the new colours and tables
   for (const [part, v] of Object.entries(looks(palette, head))) Object.assign(spec[part], v);

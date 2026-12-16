@@ -1,0 +1,22 @@
+{
+  "hoodie": {
+    "label": "hoodie, pants, sneakers",
+    "outfit": {"top":"hoodie","bottom":"pants","tie":false,"socks":"ankle","shoes":"sneakers"},
+    "palette": {"vest":"#2F8F88","vestShadow":"#25706A","vestLine":"#1A4F4B","shirt":"#FBFBF8","shirtShadow":"#D8D8D5","skirt":"#3A3D47","skirtShadow":"#2C2E35","skirtLine":"#1D1F24","skirtStripe":"#898B91","shoe":"#F1EFEA","shoeSole":"#2F8F88"}
+  },
+  "casual": {
+    "label": "t-shirt, check skirt, sneakers",
+    "outfit": {"top":"tshirt","bottom":"skirt","skirtPattern":"plaid","tie":false,"socks":"ankle","shoes":"sneakers"},
+    "palette": {"shirt":"#F2C14E","shirtShadow":"#D0A643","skirt":"#31456B","skirtShadow":"#253450","skirtLine":"#192336","skirtStripe":"#C9D3E6","socks":"#F4F2EC","socksShadow":"#CFCBC0","socksLight":"#FFFFFF","shoe":"#C8453F","shoeSole":"#F1EFEA"}
+  },
+  "kurta": {
+    "label": "kurta, pants, loafers",
+    "outfit": {"top":"kurta","bottom":"pants","tie":false,"socks":"ankle","shoes":"loafers"},
+    "palette": {"vest":"#B5483A","vestShadow":"#8D382D","vestLine":"#642820","skirt":"#EFE6D2","skirtShadow":"#B3AD9E","skirtLine":"#787369","skirtStripe":"#F5F0E4","shoe":"#5A3A26","shoeSole":"#2A1A12"}
+  },
+  "uniform": {
+    "label": "vest, shirt, tie, skirt, loafers",
+    "outfit": {"top":"vest","bottom":"skirt","skirtPattern":"plain","tie":true,"socks":"knee","shoes":"loafers"},
+    "palette": {"vest":"#2E4A3F","vestShadow":"#243A31","vestLine":"#192923","shirt":"#FBFBF8","shirtShadow":"#D8D8D5","tie":"#D9A441","tieShadow":"#9C762F","skirt":"#6B6F78","skirtShadow":"#50535A","skirtLine":"#36383C","skirtStripe":"#A6A9AE","socks":"#26262B","socksShadow":"#151518","socksLight":"#4A4A54","shoe":"#4A2E1F","shoeSole":"#2A1A12"}
+  }
+}

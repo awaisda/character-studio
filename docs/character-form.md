@@ -5,7 +5,7 @@ Is file ki copy banayein (misaal: `my-character.md`), har **Jawab:** ke aage apn
     node tools/describe.mjs my-character.md
 
 Misaal wale alfaaz mein se chunein to kaam seedha chalega. Jo jawab engine abhi nahi bana sakta, us par tool saaf batata hai aur kuch nahi banata.
-Abhi yeh nahi ban sakta: mard, bacha ya buzurg ka jism, ghungrale ya bandhe baal, kurta, dress, jacket, chashma, zewar. Jootay sab ke gehre bhoore loafers hain.
+Abhi yeh nahi ban sakta: 16 saal se chhota bacha, ghungrale baal, choti (gundhi hui), dupatta, hijab, dress, jacket, topi, zewar, kapde par print ya likhai.
 Khaali jawab sirf wahan chalega jahan "khaali chhor sakte hain" likha hai.
 
 ## Naam
@@ -14,12 +14,12 @@ Misaal: Hina
 Jawab:
 
 ## Umar
-Chune: saal mein number. Abhi tasveer par asar nahi hota, sab jawan lagte hain.
+Chune: 16 se 110 tak number. 40 ke baad chehre par lakeerein aati hain, 55 ke baad kamar bhi thori jhukti hai. Baal khud safed nahi hote, rang neeche likhein.
 Misaal: 24
 Jawab:
 
 ## Jins
-Chune: aurat (mard abhi nahi ban sakta)
+Chune: aurat / mard
 Misaal: aurat
 Jawab:
 
@@ -34,7 +34,7 @@ Misaal: dubla
 Jawab:
 
 ## Chehra
-Chune: lamba (Zara jaisa, patli thori) / gol (Mira jaisa, chhota aur chaura)
+Chune: gol (bhare gaal) / lamba (patli thori) / chaura (bhari jabra)
 Misaal: gol
 Jawab:
 
@@ -44,7 +44,7 @@ Misaal: gandumi
 Jawab:
 
 ## Aankhein
-Chune: gehri bhoori / bhoori / hazel / hari / neeli / grey, ya rang ka code
+Chune: gehri bhoori / bhoori / hazel / shehad / hari / neeli / grey, ya rang ka code
 Misaal: hari
 Jawab:
 
@@ -53,18 +53,23 @@ Chune: kaale / gehre bhoore / bhoore / halke bhoore / auburn / laal / sunehre / 
 Misaal: gehre bhoore
 Jawab:
 
-## Baalon ki lambai
-Chune: kandhe / kamar
-Misaal: kandhe
+## Baalon ka style
+Chune: seedhe kandhe tak / seedhe kamar tak / side ponytail / oonchi ponytail / do ponytail / jura / chhote / chhote maang wale / chhote peeche kiye
+Misaal: oonchi ponytail
 Jawab:
 
-## Baalon ka style
-Chune: seedhe (mathe par tirchhi latein; ghungrale, bandhe ya baghair lat ke baal abhi nahi)
-Misaal: seedhe
+## Daarhi
+Chune: nahi / moonch / daarhi (sirf mard). Khaali chhor sakte hain. Rang baalon wala hota hai.
+Misaal: nahi
+Jawab:
+
+## Chashma
+Chune: nahi / haan. Khaali chhor sakte hain.
+Misaal: haan
 Jawab:
 
 ## Oopar ka kapda
-Chune: vest / shirt / cardigan
+Chune: vest / shirt / cardigan / t-shirt / hoodie / kurta
 Misaal: cardigan
 Jawab:
 
@@ -84,7 +89,7 @@ Misaal: navy
 Jawab:
 
 ## Tie
-Chune: nahi, ya tie ka rang
+Chune: nahi, ya tie ka rang (tie sirf vest, shirt aur cardigan ke saath)
 Misaal: nahi
 Jawab:
 
@@ -93,12 +98,22 @@ Chune: ghutne / takhne
 Misaal: takhne
 Jawab:
 
+## Jootay
+Chune: loafers / sneakers. Khaali chhor sakte hain (loafers).
+Misaal: sneakers
+Jawab:
+
+## Jooton ka rang
+Chune: oopar wali rang ki list, ya rang ka code. Khaali chhor sakte hain.
+Misaal: safed
+Jawab:
+
 ## Personality
 Chune: koi bhi alfaaz, comma ke saath. Abhi sirf likha jata hai, harkat par asar nahi hota.
 Misaal: sharmili, mehnati, narm dil
 Jawab:
 
 ## Awaz
-Chune: aurat ki Urdu awaz / English awaz / edge-tts ka naam jaise ur-PK-UzmaNeural. Khaali chhor sakte hain. Abhi sirf likhi jati hai, video mein istemal nahi hoti.
+Chune: aurat ki Urdu awaz / mard ki Urdu awaz / English awaz / edge-tts ka naam jaise ur-PK-UzmaNeural. Khaali chhor sakte hain. Abhi sirf likhi jati hai, video mein istemal nahi hoti.
 Misaal: aurat ki Urdu awaz
 Jawab:
