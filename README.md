@@ -62,6 +62,8 @@ The picture Zara was fitted to has an unknown licence, so it is not in the GitHu
 | `tools/` | model sheets, render, score tools, `check.mjs`, `describe.mjs` (form → character), `build.ps1` / `build.sh` (picture → character) |
 | `output/dev/` | debug and score scripts; some are used by the Claude Code skill |
 | `skill/character-studio/` | the Claude Code skill that drives the engine (GitHub copy only; copy it to `~/.claude/skills/`) |
+| `gallery/` | rendered pictures and videos, with an index |
+| `specs/` | what each phase had to do, plan and tasks |
 | `examples/zara-demo.timeline.json` | the demo, as data |
 
 ## API (engine/scene.js)
