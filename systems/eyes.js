@@ -1,7 +1,7 @@
 // Anime eyes (sclera, iris, pupil, 3 highlights, upper/lower lids, lashes, crease) and eyebrows.
-import { HEAD } from "../parts/head.js";
+import { HEAD, FEATURES } from "../parts/head.js";
 import { clamp, lerp } from "../engine/math.js";
-import { smoothClosed, mixedClosed, ribbon, ellipsePts } from "../engine/drawlist.js";
+import { smoothClosed, smoothOpen, mixedClosed, ribbon, ellipsePts } from "../engine/drawlist.js";
 import { surfaceFrame, headSpace } from "./frame.js";
 
 // Front of the measured face, head-local rows [y, half-width, front z, back z, centre ridge] (parts/head.js HEAD, y + 6).
@@ -15,6 +15,7 @@ export function faceAt(x, y) {
   const FACE = face();
   let i = 1; while (i < FACE.length - 1 && FACE[i][0] < y) i++;
   const a = FACE[i - 1], b = FACE[i], t = clamp((y - a[0]) / (b[0] - a[0])), [W, zf, zb, R] = [1, 2, 3, 4].map((j) => lerp(a[j], b[j], t));
+  if (W < 0.5) return { x: 0, z: zf }; // at or past the tip of the chin
   const xc = clamp(x, -0.97 * W, 0.97 * W), zm = (zf + zb) / 2, c = Math.sqrt(1 - Math.abs(xc / W) ** 2.3);
   return { x: xc, z: zm + (zf - zm) * c ** (2 / 2.3) + R * Math.exp(-((xc / 2.6) ** 2)) };
 }
@@ -38,12 +39,13 @@ const LASH_SOFT = "#A87868";
 
 /** Lid curves for one eye. Returns { upper:[[u,v]], lower:[[u,v]], q } in eye-local space. */
 export function lidCurves(o, tilt, lowerRaise, happy, blink, gy = 0) {
-  const q = clamp(o * (1 - blink), 0, 1.35);
+  let q = clamp(o * (1 - blink), 0, 1.35);
+  if (q > 1 && FEATURES.tall > 1) q = 1 + (q - 1) * 0.35; // eyes drawn tall have little left to open
   const upper = [], lower = [];
   for (let i = 0; i < N; i++) {
     const s = i / (N - 1), u = lerp(I[0], O[0], s), base = lerp(I[1], O[1], s);
-    let L = 6.1 * Math.sin(Math.PI * s ** 1.1) * (1 - 0.5 * lowerRaise) - lowerRaise * 1.6 * Math.sin(Math.PI * s);
-    let U = -6.9 * Math.sin(Math.PI * s ** 0.78);
+    let L = 6.1 * (FEATURES.low ?? 1) * Math.sin(Math.PI * s ** 1.1) * (1 - 0.5 * lowerRaise) - lowerRaise * 1.6 * Math.sin(Math.PI * s);
+    let U = -6.9 * (FEATURES.tall ?? 1) * Math.sin(Math.PI * s ** 0.78);
     if (tilt > 0) U += tilt * 6.5 * (1 - s) ** 1.3; // angry: inner corner pressed down
     else U += -tilt * 5.5 * s ** 1.4; // sad: outer corner droops
     // lids follow the gaze: looking down lowers the upper lid, up lifts it; blink pushes the lower lid up
@@ -65,7 +67,7 @@ export function drawEyes(ctx) {
   const { pose: p, P, pal, k } = ctx, hs = headSpace(ctx);
   for (const side of ["R", "L"]) {
     const m = side === "R" ? -1 : 1; // character's right eye sits at -x
-    const fr = surfaceFrame([m * 22, 8.4, 37.5], [m * 0.34, 0.05, 1], m);
+    const fr = surfaceFrame([m * (FEATURES.apart ?? 22), 8.4, 37.5], [m * 0.34, 0.05, 1], m);
     const vis = hs.facing(fr.n);
     if (vis < 0.08) continue;
     const z = hs.toScreen(fr.pos)[2] + 1, op = clamp((vis - 0.08) / 0.2);
@@ -86,8 +88,8 @@ export function drawEyes(ctx) {
       if (w > 0.05) P.path(`${g}.scleraSide`, smoothClosed(sclera, 0.6), { fill: pal.scleraShadow, z: z + 0.005, parent: "head", opacity: w * op });
       P.path(`${g}.lidShadow`, ribbon(map(shift(upper, 2.2)), upper.map(() => 2.4 * k)), { fill: pal.scleraShadow, z: z + 0.01, parent: "head", clip, opacity: 0.7 * op });
       // iris follows gaze but stays inside the eye opening (clip + clamp); big, tall, near the inner corner (reference)
-      const isz = p["eye.iris"], sqz = 1 - 0.3 * p["eye.blink"], gx = clamp(p["gaze.x"] * m, -1, 1), gy = clamp(p["gaze.y"], -1, 1);
-      const icx = -1.2 + gx * 4.6, cy = 0.9 + gy * 3.2, rx = 6.9 * isz, ry = 8.2 * isz * sqz; // gaze mirrored through m
+      const isz = p["eye.iris"], big = FEATURES.iris ?? 1, sqz = 1 - 0.3 * p["eye.blink"], gx = clamp(p["gaze.x"] * m, -1, 1), gy = clamp(p["gaze.y"], -1, 1);
+      const icx = -1.2 + gx * 4.6, cy = 0.9 + gy * 3.2, rx = 6.9 * isz * big, ry = 8.2 * isz * big * sqz; // gaze mirrored through m
       P.path(`${g}.iris`, smoothClosed(map(ellipsePts(icx, cy, rx, ry, 20)), 1), { fill: `url(#${ctx.id}.irisGrad)`, stroke: pal.irisLine, sw: 0.35 * k, z: z + 0.02, parent: "head", clip, opacity: op });
       P.path(`${g}.irisTop`, smoothClosed(map(ellipsePts(icx, cy - 4.4 * isz, 5.8 * isz, 3.6 * isz, 14)), 1), { fill: pal.irisDark, z: z + 0.03, parent: "head", clip, opacity: 0.8 * op });
       P.path(`${g}.irisGlow`, smoothClosed(map(ellipsePts(icx, cy + 4.6 * isz, 4.4 * isz, 2.6 * isz, 14)), 1), { fill: pal.irisGlow, z: z + 0.04, parent: "head", clip, opacity: 0.4 * op });
@@ -101,14 +103,14 @@ export function drawEyes(ctx) {
     }
     // upper lid line: thin, brownish, slightly heavier toward the outer corner, tiny flick
     const open = clamp(q * 1.6);
-    const th = upper.map((_, i) => lerp(0.7, 0.55 + 1.0 * (i / (N - 1)) ** 1.3, open));
+    const th = upper.map((_, i) => (FEATURES.lash ?? 1) * lerp(0.7, 0.55 + 1.0 * (i / (N - 1)) ** 1.3, open));
     const top = upper.map(([u, v], i) => [u, v - th[i]]);
-    const last = upper[N - 1], flick = [last[0] + lerp(0.6, 1.3, open), last[1] - lerp(0.3, 0.9, open)];
+    const last = upper[N - 1], flick = FEATURES.lash < 1 ? [last[0] + 0.3, last[1] - 0.2] : [last[0] + lerp(0.6, 1.3, open), last[1] - lerp(0.3, 0.9, open)];
     const lashPts = upper.concat([flick], top.slice().reverse());
     P.path(`${g}.lash`, mixedClosed(map(lashPts), [0, N - 1, N, lashPts.length - 1]), { fill: LID, z: z + 0.1, parent: "head", opacity: 0.92 * op });
     // soft mid-tone lash tail past the outer corner (reference: thin soft upper lash; the white stays inside the iris area)
-    const tail = [upper[N - 2], last, [O[0] + 3.4, O[1] - 1.2 - 0.6 * open]];
-    P.path(`${g}.lashTail`, ribbon(map(tail), [0.9 * k, 0.8 * k, 0.15 * k]), { fill: LASH_SOFT, z: z + 0.1, parent: "head", opacity: open * op });
+    const tail = FEATURES.lash < 1 ? null : [upper[N - 2], last, [O[0] + 3.4, O[1] - 1.2 - 0.6 * open]];
+    if (tail) P.path(`${g}.lashTail`, ribbon(map(tail), [0.9 * k, 0.8 * k, 0.15 * k]), { fill: LASH_SOFT, z: z + 0.1, parent: "head", opacity: open * op });
     if (open > 0.3) {
       // double-eyelid crease
       const crease = upper.slice(2, N - 2).map(([u, v]) => [u, v - 3.2 - 0.6 * open]);
@@ -119,6 +121,41 @@ export function drawEyes(ctx) {
     }
   }
   drawBrows(ctx, hs);
+  if (ctx.wrinkles) drawWrinkles(ctx, hs);
+  if (ctx.glasses) drawGlasses(ctx, hs);
+}
+
+/** Age lines on the face surface, head-local [x, y] of the left side, mirrored; ctx.wrinkles 0..1 is their strength. */
+const WRINKLES = [
+  [[29, 5], [33, 3.5], [36, 0.5]], [[29.5, 9], [33.5, 10], [36.5, 12.5]], // crow's feet
+  [[13, 20], [20, 23], [27.5, 20.5]], // under the eye
+  [[9.5, 28], [13.5, 33], [15.5, 41]], // nose to mouth
+];
+const FOREHEAD = [[-27, 15], [-33, 12]]; // [y, half length]
+function drawWrinkles(ctx, hs) {
+  const { P, pal, k, wrinkles: w } = ctx, z = hs.toScreen([0, 0, 0])[2] + 0.31;
+  const line = (id, pts, nx, sw) => {
+    const vis = hs.facing([nx, 0, 1]);
+    if (vis > 0.2) P.path(id, ribbon(pts.map(([x, y]) => { const f = faceAt(x, y), s = hs.toScreen([f.x, y, f.z]); return [s[0], s[1]]; }), pts.map((_, i) => (i === 0 || i === pts.length - 1 ? 0.1 : sw) * k)), { fill: pal.skinLine, z, parent: "head", opacity: w * clamp((vis - 0.2) / 0.3) });
+  };
+  WRINKLES.forEach((pts, i) => { for (const m of [-1, 1]) line(`wrinkle${i}${m > 0 ? "L" : "R"}`, pts.map(([x, y]) => [m * x, y]), m * [1.2, 1.2, 0.5, 0.35][i], 0.5); });
+  FOREHEAD.forEach(([y, h], i) => line(`wrinkle.forehead${i}`, [-1, -0.5, 0, 0.5, 1].map((u) => [u * h, y - 1.5 * (1 - u * u)]), 0, 0.55));
+}
+
+function drawGlasses(ctx, hs) {
+  const { P, pal, k } = ctx, col = pal.glasses ?? "#3A3136", out = { parent: "head" };
+  const put = (id, pts, closed, vis) => vis > 0.06 && P.path(id, closed ? smoothClosed(pts, 1) : smoothOpen(pts, 0.8), { stroke: col, sw: 1.9 * k, fill: "none", opacity: clamp((vis - 0.06) / 0.12), ...out, z: hs.toScreen([0, 8, 46])[2] + 3 });
+  const scr = (q) => { const s = hs.toScreen(q); return [s[0], s[1]]; }, x0 = FEATURES.apart ?? 22;
+  for (const m of [-1, 1]) {
+    const fr = surfaceFrame([m * x0, 10, 43], [m * 0.22, 0, 1], m), vis = hs.facing(fr.n), id = m > 0 ? "L" : "R";
+    const rim = ellipsePts(0, 0, 13.8, 11.6, 18).map(([u, v]) => scr(fr.at(u, v)));
+    if (vis > 0.06) P.path(`glasses${id}.lens`, smoothClosed(rim, 1), { fill: "#FFFFFF", opacity: 0.14, ...out, z: hs.toScreen([0, 8, 46])[2] + 2.9 });
+    put(`glasses${id}`, rim, true, vis);
+    // the arm runs back to the ear on the camera's side
+    const side = hs.facing([m, 0, 0.25]);
+    if (side > 0.1 && hs.facing([0, 0, 1]) > -0.3) put(`glasses${id}.arm`, [fr.at(13.8, -2), [m * 41, 6, 18], [m * 41.5, 7, -6]].map(scr), false, side);
+  }
+  put("glasses.bridge", [[-8.5, 9, 47], [0, 6.5, 50.5], [8.5, 9, 47]].map(scr), false, hs.facing([0, 0, 1]));
 }
 
 function drawBrows(ctx, hs) {
@@ -128,7 +165,7 @@ function drawBrows(ctx, hs) {
     const fr = surfaceFrame([m * 20, -17.5, 40], [m * 0.3, -0.12, 1], m);
     const vis = hs.facing(fr.n);
     if (vis < 0.1) continue;
-    const r = 1.5 * p[`brow.raise.${side}`], inn = 1.5 * p[`brow.inner.${side}`], fu = 1.5 * p["brow.furrow"]; // ×1.5 so expressions differ visibly
+    const g = 1.5 * (FEATURES.browMove ?? 1), r = g * p[`brow.raise.${side}`], inn = g * p[`brow.inner.${side}`], fu = g * p["brow.furrow"]; // ×1.5 so expressions differ visibly
     const pts = [
       [-8.5 - fu * 2.2, 1.4 - r * 5 - inn * 5.5 + fu * 2.4],
       [-2.5, -0.5 - r * 5.2 - inn * 2.6 + fu * 1.2],
@@ -137,6 +174,6 @@ function drawBrows(ctx, hs) {
     ];
     const z = hs.toScreen([0, 0, 0])[2] + 0.32; // over the bang shadow (zc+0.3), under the bangs (reference: thin brows half hidden by the fringe)
     const bp = onFace(hs, fr, pts, -0.3), bo = clamp((vis - 0.1) / 0.2);
-    P.path(`brow${side}`, ribbon(bp, [0.6 * k, 0.6 * k, 0.45 * k, 0.1 * k]), { fill: BROW, z, parent: "head", opacity: 0.75 * bo });
+    P.path(`brow${side}`, ribbon(bp, [0.6 * k, 0.6 * k, 0.45 * k, 0.1 * k].map((v) => v * (FEATURES.brow ?? 1))), { fill: FEATURES.brow ? pal.brow : BROW, z, parent: "head", opacity: (FEATURES.brow ? 1 : 0.75) * bo });
   }
 }

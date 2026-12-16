@@ -5,6 +5,8 @@
 // extremes of the rotated sections, so turning the head never breaks the shape. Strips (fringe and side locks) lie on
 // the hair surface. Positive yaw turns the face toward +x.
 import { smoothPath } from "./curve.js";
+import { traceUnion } from "./shoe.js";
+import { hull, thin } from "../engine/math.js";
 
 const D2R = Math.PI / 180;
 // The tables are data: characters/<id>/head.json, set by useHead before every draw (engine/character.js).
@@ -12,6 +14,9 @@ const D2R = Math.PI / 180;
 // HEAD is exported: systems/eyes.js derives its face surface from these rows (no copy to drift)
 export let HEAD;
 let CROWN, CURTAIN, NECK, FRINGE, SIDES, headNow = null;
+// optional tables: FEATURES sizes the eyes, brows and mouth (systems/eyes.js, mouth.js); TAILS = tied hair; EARS = ears and nape show
+export let FEATURES = {};
+let TAILS = [], EARS = null, faceEnd = 52.6, combed = false;
 
 const lerp = (a, b, u) => a + (b - a) * u;
 function rowAt(tbl, y) {
@@ -64,20 +69,26 @@ export function useHead(h) {
   if (!h) throw new Error("no head tables: load characters/<id>/head.json into spec.head (tools/character.mjs)");
   if (h === headNow) return;
   headNow = h; HEAD = h.face; CROWN = h.crown; CURTAIN = h.curtain; NECK = h.neck; FRINGE = h.fringe; SIDES = mirrorSides(h.side); CHAINS = null;
+  FEATURES = h.features ?? {}; TAILS = h.tails ?? []; EARS = h.ears ?? null; combed = TAILS.length > 0;
+  faceEnd = h.features ? h.face.at(-1)[0] : 52.6;
 }
 const fringePts = ([rx, tx, ty, , sway], i) => [0, 0.3, 0.6, 0.85, 1].map((t) => { const x = lerp(rx * 0.85, tx, t) + sway * Math.sin(Math.PI * t), y = lerp(-64, ty, t); return [x, y, crownFront(x, y).z + 0.6 + i * 0.01]; });
 const hash = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5; return s - Math.floor(s); };
 const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 // curtain physics chains: back centre and both side edges, from the nape (pinned) down to the hem
+// back of the skull down to the neck column of the rig: [y, half-width, front z, back z]
+const NAPE = [[2, 30, 10, -43], [14, 27, 14, -38], [23, 21, 18, -28], [32, 16.5, 21, -17], [41, 13.5, 22, -9], [50, 12, 22, -4]];
 const CURTAIN_Y = [20, 60, 100, 140, 180, 236];
 let CHAINS = null;
 /** Hair centre lines the physics simulates (part space, root first): curtainN/C/P, side0..3, fringe0..17. */
 export function hairChains() {
   if (CHAINS) return CHAINS;
   CHAINS = {};
-  for (const [n, m] of [["curtainN", -1], ["curtainC", 0], ["curtainP", 1]]) CHAINS[n] = CURTAIN_Y.map((y) => Math.min(y, CURTAIN.at(-1)[0])).map((y) => { const [, W, zf, zb] = rowAt(CURTAIN, y); return m ? [m * W, y, (zf + zb) / 2] : [0, y, zb]; });
+  // hair that ends at the nape does not swing
+  if (!EARS) for (const [n, m] of [["curtainN", -1], ["curtainC", 0], ["curtainP", 1]]) CHAINS[n] = CURTAIN_Y.map((y) => Math.min(y, CURTAIN.at(-1)[0])).map((y) => { const [, W, zf, zb] = rowAt(CURTAIN, y); return m ? [m * W, y, (zf + zb) / 2] : [0, y, zb]; });
   SIDES.forEach((l, i) => (CHAINS[`side${i}`] = l.pts));
   FRINGE.forEach((f, i) => (CHAINS[`fringe${i}`] = fringePts(f, i)));
+  TAILS.forEach((t, i) => (CHAINS[`tail${i}`] = t.pts));
   return CHAINS;
 }
 
@@ -96,7 +107,7 @@ export const mapPath = (s, f) => { const n = nums(s); let i = 0; const o = []; f
  * All head items at a yaw (degrees, any value). Each item: { id, layer: "behind" | "front", d | ellipse, fill, stroke, sw,
  * opacity, clip }. "behind" goes behind the body, "front" over it, in array order.
  */
-export function headParts(yaw, pal, { pitch = 0, rig = false, offsets = null } = {}) {
+export function headParts(yaw, pal, { pitch = 0, rig = false, offsets = null, beard = "none" } = {}) {
   yaw = ((((yaw + 180) % 360) + 360) % 360) - 180;
   // offsets: { chain: [[dx, dy, dz] per hairChains() point] } part-space hair physics; none = the static sheet
   const Z3 = [0, 0, 0], off = (n, j) => offsets?.[n]?.[j] || Z3;
@@ -104,7 +115,7 @@ export function headParts(yaw, pal, { pitch = 0, rig = false, offsets = null } =
   // curtain section point: blend the centre chain toward the edge chain on its side
   const curtainDisp = offsets && ((q) => { const W = rowAt(CURTAIN, q[1])[1] || 1, u = Math.max(-1, Math.min(1, q[0] / W)), c = along("curtainC", q[1]), e = along(u < 0 ? "curtainN" : "curtainP", q[1]), a = Math.abs(u); return [lerp(c[0], e[0], a), lerp(c[1], e[1], a), lerp(c[2], e[2], a)]; });
   const R = rot(yaw, pitch), cy = Math.cos(yaw * D2R), out = [];
-  let faceItem = null;
+  let faceItem = null, jawLine = null;
   // clump texture on a section stack (artist order: shadow along the clump sides, then lighter warm streaks down a few
   // clump centres): ribbons sit at fixed section angles, so they turn with the yaw and ride the physics offsets
   const ribbon = (ps, w) => {
@@ -144,28 +155,93 @@ export function headParts(yaw, pal, { pitch = 0, rig = false, offsets = null } =
     let u0 = 0;
     for (let k = 0; k < n; k++) {
       const u1 = u0 + ws[k] / sum, ut = lerp(u0, u1, 0.3 + 0.4 * hash(k + 41)), c = 1 - 0.7 * (2 * ut - 1) ** 2;
-      const len = (8 + 16 * hash(k + 4) + (k === 2 || k === 5 ? 10 : 0)) * c, fan = (ut - 0.5) * 0.25 * len;
+      const len = (8 + 16 * hash(k + 4) + (k === 2 || k === 5 ? 10 : 0)) * c * (EARS ? 0.2 : 1), fan = (ut - 0.5) * 0.25 * len;
       b.push([lerp(r[0], l[0], ut) + fan * Math.sign(l[0] - r[0]), lerp(r[1], l[1], ut) + len, 1]);
       if (k < n - 1) b.push([lerp(r[0], l[0], u1), lerp(r[1], l[1], u1) + 1 + 4 * hash(k + 61), 0]);
       u0 = u1;
     }
     return b; })();
   const mass = backView ? "front" : "behind";
+  const faceD = smoothPath(outline(HEAD, R, -71, faceEnd, 1.5));
+  if (EARS) {
+    // skin between the jaw, the hairline and the neck, which long hair covers
+    out.push({ id: "nape", layer: "behind", d: smoothPath(outline(NAPE, R, NAPE[0][0], NAPE.at(-1)[0], 4)), fill: pal.skin });
+    if (backView) out.push({ id: "face.back", layer: "front", d: faceD, fill: pal.skinShade || pal.skinShadow, stroke: line, sw: 0.6 });
+  }
+  // tied hair: one tapering lock with a split tip, out of a hair band
+  const tail = (t, i) => {
+    const n0 = out.length;
+    const raw = (offsets ? t.pts.map((p, j) => add3(p, off(`tail${i}`, j))) : t.pts).map(R), m = raw.length, C = [], W = [];
+    // dense Catmull-Rom centre line: the few data points would show as corners on a wide lock
+    for (let a = 0; a < m - 1; a++) for (let s = 0; s < 5; s++) {
+      const u = s / 5, [p0, p1, p2, p3] = [raw[Math.max(0, a - 1)], raw[a], raw[a + 1], raw[Math.min(m - 1, a + 2)]];
+      C.push([0, 1, 2].map((c) => 0.5 * (2 * p1[c] + (p2[c] - p0[c]) * u + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * u * u + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * u ** 3)));
+      W.push(lerp(t.w[a], t.w[a + 1], u));
+    }
+    C.push(raw[m - 1]); W.push(t.w[m - 1]);
+    const n = C.length, dir = (j) => { const a = C[Math.max(0, j - 1)], b = C[Math.min(n - 1, j + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+    /** Point beside the centre line: o = -1..1 across the lock. */
+    const at = (j, o, along = 0) => { const [dx, dy] = dir(j); return [C[j][0] - dy * W[j] * o + dx * along, C[j][1] + dx * W[j] * o + dy * along]; };
+    const e = n - 1, w = W[e], id = `hair.tail${i}`, round = (j) => Array.from({ length: 12 }, (_, q) => [C[j][0] + W[j] * Math.cos((q / 6) * Math.PI), C[j][1] + W[j] * Math.sin((q / 6) * Math.PI)]);
+    // outline = union of the slices, traced once: side by side offsets crossed over where the lock points at the camera
+    const slices = Array.from({ length: Math.ceil(e / 2) }, (_, q) => hull(round(q * 2).concat(round(Math.min(e, q * 2 + 2)))));
+    if (!t.bun) for (const [o, half, len] of [[0.6, 0.4, 2], [-0.05, 0.4, 3.1], [-0.65, 0.35, 2.2]]) slices.push(hull([at(e, o - half), at(e, o + half), at(e, o * 1.1, w * len)]));
+    const d = smoothPath(thin(traceUnion(slices, 72), 1.2));
+    const strand = (o, j0, j1, hw) => ribbon(Array.from({ length: j1 - j0 + 1 }, (_, q) => at(j0 + q, o)), hw), mid = Math.round(n * 0.45);
+    out.push({ id: `${id}.rim`, layer: mass, d, stroke: pal.hairRim || pal.hairLine, sw: 3 }, { id, layer: mass, d, fill: pal.hair, stroke: pal.hairLine, sw: 0.9 });
+    out.push({ id: `${id}.shade`, layer: mass, d: [strand(0.72, 1, e, w * 0.45), strand(0.28, 3, e - 1, 1.5), strand(-0.12, mid, e, 1.3)].join(" "), fill: pal.hairShadow, opacity: 0.7, clip: d });
+    out.push({ id: `${id}.light`, layer: mass, d: [strand(-0.5, 2, mid + 4, 1.9), strand(-0.28, mid, e - 2, 1.1)].join(" "), fill: pal.hairHighlight, opacity: 0.6, clip: d });
+    // band: a short puffy ring across the lock where it leaves the head
+    const b = Math.round(t.band * (n - 1)), q = [[1.18, -3.2], [1.3, 0], [1.18, 3.2], [0, 4.2], [-1.18, 3.2], [-1.3, 0], [-1.18, -3.2], [0, -4.2]];
+    out.push({ id: `${id}.band`, layer: mass, d: smoothPath(q.map(([o, a]) => at(b, o, a))), fill: pal.accent, stroke: pal.hairLine, sw: 0.9 });
+    out.push({ id: `${id}.bandFold`, layer: mass, d: [-0.5, 0.1, 0.65].map((o) => { const a = at(b, o, -3), c = at(b, o * 0.9, 3); return `M ${a[0].toFixed(2)} ${a[1].toFixed(2)} L ${c[0].toFixed(2)} ${c[1].toFixed(2)}`; }).join(" "), stroke: pal.hairLine, sw: 0.5, opacity: 0.5 });
+    if (near(t)) for (const it of out.slice(n0)) it.near = true;
+  };
+  const near = (t) => R(t.pts[1])[2] > R([0, t.pts[1][1], -12])[2]; // a tail on the camera's side lies over the head, the other one behind it
+  TAILS.forEach((t, i) => { if (!near(t)) tail(t, i); });
   const curtainD = smoothPath(outline(CURTAIN, R, CURTAIN[0][0], CURTAIN.at(-1)[0], 4, tips, curtainDisp));
   // tonal rim under the fill: only its outer half shows, a soft light silhouette instead of a dark outline
   out.push({ id: "hair.curtainRim", layer: mass, d: curtainD, stroke: pal.hairRim || pal.hairLine, sw: 3.2 });
   out.push({ id: "hair.curtain", layer: mass, d: curtainD, fill: pal.hair });
   clumps("hair.curtain", CURTAIN, -20, CURTAIN.at(-1)[0] + 8, curtainDisp, 14, curtainD, mass, 14);
-  if (backView) { const c0 = R([0, 34, -40]), pts = []; for (let i = 0; i < 16; i++) { const a = (i / 16) * 2 * Math.PI; pts.push([c0[0] + 46 * Math.abs(cy) * Math.cos(a), c0[1] + 22 * Math.sin(a)]); }
+  if (backView && !EARS) { const c0 = R([0, 34, -40]), pts = []; for (let i = 0; i < 16; i++) { const a = (i / 16) * 2 * Math.PI; pts.push([c0[0] + 46 * Math.abs(cy) * Math.cos(a), c0[1] + 22 * Math.sin(a)]); }
     out.push({ id: "hair.nape", layer: mass, d: smoothPath(pts), fill: pal.hairShadow, opacity: 0.5 }); }
-  const shellD = smoothPath(outline(CROWN, R, -82, 37, 2));
-  const sh = outline(CROWN, R, -82, 10, 2), half = sh.length / 2;
+  const cTop = CROWN[0][0], cEnd = CROWN.at(-1)[0], shellD = smoothPath(outline(CROWN, R, cTop, cEnd, 2));
+  const sh = outline(CROWN, R, cTop, Math.min(10, cEnd), 2), half = sh.length / 2;
   out.push({ id: "hair.shellRim", layer: mass, d: smoothPath([...sh.slice(half), ...sh.slice(0, half)], false), stroke: pal.hairRim || pal.hairLine, sw: 3.2 });
   out.push({ id: "hair.shell", layer: mass, d: shellD, fill: pal.hair });
-  clumps("hair.shell", CROWN, -66, 30, null, 18, shellD, mass, 3);
+  if (!combed) clumps("hair.shell", CROWN, -66, Math.min(30, cEnd - 7), null, 18, shellD, mass, 3);
+  else {
+    // combed hair: strands run over the crown from the hairline into the nearest tail
+    const cz = (y) => { const r = rowAt(CROWN, y); return (r[2] + r[3]) / 2; }, sh2 = [], li2 = [];
+    for (let k = 0; k < 26; k++) {
+      const a = (k / 26) * 2 * Math.PI + 0.12, y0 = cEnd - 9 - 22 * Math.max(0, Math.cos(a)), s = secAt(rowAt(CROWN, y0), y0, a);
+      const t = TAILS.reduce((b, c) => (Math.abs(c.pts[0][0] - s[0]) < Math.abs(b.pts[0][0] - s[0]) ? c : b)), e = t.pts[0], run = [];
+      for (let u = 0; u <= 0.94; u += 0.07) {
+        const y = lerp(s[1], Math.max(e[1], cTop + 3), u), x = lerp(s[0], e[0], u), z = lerp(s[2], e[2], u), p = R(secAt(rowAt(CROWN, y), y, Math.atan2(x, z - cz(y))));
+        if (R([x, 0, z - cz(y)])[2] < 2) { if (run.length) break; continue; }
+        run.push(p);
+      }
+      if (run.length > 3) (k % 3 ? sh2 : li2).push(ribbon(run, k % 3 ? 1 + 0.8 * hash(k) : 1.1));
+    }
+    if (sh2.length) out.push({ id: "hair.shellShade", layer: mass, d: sh2.join(" "), fill: pal.hairShadow, opacity: 0.6, clip: shellD });
+    if (li2.length) out.push({ id: "hair.shellStreak", layer: mass, d: li2.join(" "), fill: pal.hairHighlight, opacity: 0.5, clip: shellD });
+  }
   // dark tonal line on the lower crown edge (side view: keeps the face edge crisp; back: the reference U line)
-  out.push({ id: "hair.shellEdge", layer: mass, d: backView ? shellD : smoothPath(outline(CROWN, R, -20, 37, 2), false), stroke: pal.hairLine, sw: 0.9 });
+  out.push({ id: "hair.shellEdge", layer: mass, d: backView ? shellD : smoothPath(outline(CROWN, R, -20, cEnd, 2), false), stroke: pal.hairLine, sw: 0.9 });
+  TAILS.forEach((t, i) => { if (near(t)) tail(t, i); });
 
+  // ears: a flat shell on the side of the head, leaning back and out
+  const drawEars = () => {
+    const E = [[0.1, 0.42], [-0.12, 0.2], [-0.2, -0.2], [0.05, -0.5], [0.42, -0.5], [0.62, -0.2], [0.52, 0.14], [0.3, 0.44]], I = [[0.02, -0.22], [0.22, -0.34], [0.42, -0.18], [0.36, 0.08], [0.16, 0.2]];
+    for (const m of [-1, 1]) {
+      const W = rowAt(HEAD, EARS.y)[1] * 0.97, p = ([u, v]) => R([m * (W + u * 0.42 * EARS.h), EARS.y + v * EARS.h, EARS.z - u * 0.75 * EARS.h]).slice(0, 2);
+      if (R([m, 0, backView ? 0.3 : 0])[2] < (backView ? -0.75 : -0.3)) continue;
+      const d = smoothPath(E.map(p)), id = `ear${m > 0 ? "L" : "R"}`;
+      out.push({ id, layer: "front", d, fill: backView ? pal.skinShade || pal.skinShadow : pal.skin, stroke: line, sw: 0.7, ear: true });
+      if (!backView) out.push({ id: `${id}.in`, layer: "front", d: smoothPath(I.map(p), false), stroke: pal.skinLine, sw: 0.7, opacity: 0.8, ear: true });
+    }
+  };
   // 2. side locks on the far side (behind the face)
   const strip = (id, pts, w, sharpTip = true, prof = (t) => (0.45 + 0.55 * Math.min(1, t * 3)) * (1 - t ** 2.2 * 0.95)) => {
     const L = [], Rr = [];
@@ -182,7 +258,7 @@ export function headParts(yaw, pal, { pitch = 0, rig = false, offsets = null } =
   };
   const locks = SIDES.map((l, i) => { const pts = offsets ? l.pts.map((p, j) => add3(p, off(`side${i}`, j))) : l.pts, s = strip(`hair.side${i}`, pts, l.w);
     // clump texture: a shadow down the inner side of the lock (a light streak here cost front silhouette IoU)
-    s.tex = [[ribbon(pts.map((p) => R([p[0] - Math.sign(p[0]) * l.w * 0.45, p[1], p[2]])), 2.2), pal.hairShadow, 1]];
+    s.tex = [[ribbon(pts.map((p) => R([p[0] - Math.sign(p[0]) * l.w * 0.45, p[1], p[2]])), Math.min(2.2, l.w * 0.3)), pal.hairShadow, 1]];
     return s; });
   const pushStrip = (l, layer, sw = 0.7) => { out.push({ id: l.id, layer, d: l.d, fill: pal.hair, at: l.at });
     (l.tex || []).forEach(([d, fill, opacity], j) => out.push({ id: `${l.id}.tex${j}`, layer, d, fill, opacity, clip: l.d, at: l.at }));
@@ -191,7 +267,7 @@ export function headParts(yaw, pal, { pitch = 0, rig = false, offsets = null } =
 
   // 3. neck (+ the jaw's shadow on it); hidden in back views by the hair mass drawn after it
   const nc = (y) => { const u = (y - NECK.y0) / (NECK.y1 - NECK.y0), zc = lerp(NECK.z0, NECK.z1, u), x = R([0, y, zc])[0], hw = Math.hypot(NECK.rx * cy, NECK.rz * Math.sin(yaw * D2R)); return [x, hw]; };
-  const [nx0, nw0] = nc(NECK.y0), [nx1, nw1] = nc(NECK.y1), faceD = smoothPath(outline(HEAD, R, -71, 52.6, 1.5));
+  const [nx0, nw0] = nc(NECK.y0), [nx1, nw1] = nc(NECK.y1);
   if (!backView && !rig) {
   // slim under the jaw, flaring into the shoulders at the collar (front crop)
   const nm = nc(60);
@@ -204,9 +280,16 @@ export function headParts(yaw, pal, { pitch = 0, rig = false, offsets = null } =
   if (!backView) {
     faceItem = { id: "face", layer: "front", d: faceD, fill: pal.skinShade || pal.skinShadow, stroke: line, sw: 0.6 };
     out.push(faceItem);
+    // open side view: the far edge of the face is no edge above the jaw, the cheek runs on to the ear
+    const sy = Math.sin(yaw * D2R);
+    if (EARS && Math.abs(sy) > 0.5) {
+      const o = outline(HEAD, R, -71, faceEnd, 1.5), half = o.length / 2, rear = (i) => (sy > 0 ? i >= half : i < half), y0 = R([0, 36, 0])[1];
+      delete faceItem.stroke;
+      out.push((jawLine = { id: "face.line", layer: "front", d: smoothPath(o.filter((q, i) => !rear(i) || q[1] > y0), false), stroke: line, sw: 0.6 }));
+    }
     // cel shade, one light from the upper left: the lit skin is the face inset and shifted toward the light, so the shade is a
     // crescent on the far cheek, jaw and under the chin at every yaw (the outline already follows the turning head)
-    const lit = smoothPath(outline(HEAD.map((r) => [r[0], Math.max(0, r[1] - 2.2), r[2], r[3], r[4]]), R, -71, 52.6, 1.5));
+    const lit = smoothPath(outline(HEAD.map((r) => [r[0], Math.max(0, r[1] - 2.2), r[2], r[3], r[4]]), R, -71, faceEnd, 1.5));
     out.push({ id: "face.lit", layer: "front", d: mapPath(lit, (x, y) => [x - 1.4, y - 1.8]), fill: pal.skin });
     // nose (reference: a tiny faint tonal mark, y 11..19, a hair left of centre): bridge hint fading with yaw, nostril wing on the near side
     const side = Math.sin(yaw * D2R), cosy = Math.cos(yaw * D2R), f2 = (q) => `${q[0].toFixed(2)} ${q[1].toFixed(2)}`;
@@ -216,6 +299,22 @@ export function headParts(yaw, pal, { pitch = 0, rig = false, offsets = null } =
       const m = -Math.sign(side), W = [R([m * 2.8, 16.6, 47.6]), R([m * 3.6, 18.8, 48.4]), R([m * 1.6, 20, 49.8])];
       out.push({ id: "nose.wing", layer: "front", d: `M ${f2(W[0])} Q ${f2(W[1])} ${f2(W[2])}`, stroke: pal.skinLine, sw: 0.6, opacity: 0.7 * Math.min(1, (Math.abs(side) - 0.2) * 2) });
     }
+  }
+  if (!backView && beard !== "none") {
+    // a point that has turned away is replaced by the silhouette on its side, like the face opening below
+    const at = (deg, y) => { const sec = section(HEAD, y, 360).map(R), p = sec[Math.round((deg + 360) % 360)], xs = sec.map((q) => q[0]), far = Math.sign(deg + yaw) || 1, w = Math.max(0, Math.min(1, p[2] / 10)); return [lerp(far > 0 ? Math.max(...xs) + 3 : Math.min(...xs) - 3, p[0], w), p[1]]; };
+    const GROWN = HEAD.map((r) => [r[0] > 30 ? 30 + (r[0] - 30) * 1.16 : r[0], r[1] + (r[0] > 10 ? 1.6 : 0), r[2] + 1, r[3], r[4]]), grown = smoothPath(outline(GROWN, R, -71, GROWN.at(-1)[0], 1.5));
+    if (beard === "full") {
+      const top = [[-97, 0], [-84, 14], [-62, 24], [-40, 28], [-22, 25.5], [0, 25], [22, 25.5], [40, 28], [62, 24], [84, 14], [97, 0]].map(([a, y]) => at(a, y)), r = top.at(-1), l = top[0];
+      const d = smoothPath([...top, [r[0] + 12, 90, 1], [l[0] - 12, 90, 1]], true, 0.6);
+      out.push({ id: "beard", layer: "front", d, fill: pal.hair, clip: grown }, { id: "beard.line", layer: "front", d: smoothPath(outline(GROWN, R, 38, GROWN.at(-1)[0], 1.5), false), stroke: pal.hairLine, sw: 0.8 });
+      const tex = [-70, -52, -36, -20, -7, 7, 20, 36, 52, 70].filter((a) => R(secAt(rowAt(HEAD, 40), 40, a * D2R))[2] > 4).map((a, i) => ribbon([0, 0.5, 1].map((u) => R(secAt(rowAt(HEAD, 37 + 13 * u), (37 + (faceEnd - 36) * u) * 1, a * D2R * (1 - 0.1 * u)))), 0.8 + 0.5 * hash(i)));
+      if (tex.length) out.push({ id: "beard.shade", layer: "front", d: tex.join(" "), fill: pal.hairShadow, opacity: 0.55, clip: d });
+      const c = R([0, 34.5, 45]), f = Math.max(0.2, cy);
+      out.push({ id: "beard.lip", layer: "front", d: smoothPath(Array.from({ length: 10 }, (_, i) => [c[0] + 8.2 * f * Math.cos((i / 5) * Math.PI), c[1] + 0.6 + 4.8 * Math.sin((i / 5) * Math.PI)])), fill: pal.skin });
+    }
+    const M = [[0, 23.4], [12, 24], [22, 28], [27, 32.5], [17, 30.6], [7, 29.2], [0, 28.6]], pt = ([a, y]) => at(a, y);
+    out.push({ id: "beard.moustache", layer: "front", d: smoothPath([...M.map(pt), ...M.slice(1, -1).reverse().map(([a, y]) => pt([-a, y]))], true, 0.7), fill: pal.hair, stroke: pal.hairLine, sw: 0.5, clip: grown });
   }
   // sheet only: the rig draws eyes, brows and mouth with its expressive systems (blink, gaze, lip-sync)
   if (!backView && !rig) {
@@ -262,9 +361,12 @@ export function headParts(yaw, pal, { pitch = 0, rig = false, offsets = null } =
     const edge = (sgn, y) => { const p = at(sgn * 95, y); return [p[0] + sgn * 8 * Math.abs(cy), y]; };
     open.push(at(55, -3), edge(1, 10), edge(1, 30), [edge(1, 30)[0] + 30, 120], [edge(-1, 30)[0] - 30, 120], edge(-1, 30), edge(-1, 10), at(-55, -3));
     const hole = smoothPath(open.map(([x, y]) => [x, y]), true, 0.3);
-    faceItem.clip = hole; out.find((o) => o.id === "face.lit").clip = hole;
-    out.push({ id: "hair.hairline", layer: "front", d: hole, stroke: pal.hairShadow, sw: 0.6, opacity: 0.8, clip: faceD });
+    faceItem.clip = hole; if (jawLine) jawLine.clip = hole;
+    out.find((o) => o.id === "face.lit").clip = hole;
+    // beside open ears the hairline stops at the temple: there is no hair edge down the cheek
+    out.push({ id: "hair.hairline", layer: "front", d: EARS ? smoothPath(open.slice(0, 23).map(([x, y]) => [x, y]), false) : hole, stroke: pal.hairShadow, sw: 0.6, opacity: 0.8, clip: faceD });
   }
+  if (EARS) drawEars();
   for (const l of locks) if (l.z >= 0) pushStrip(l, "front");
   const fr = [];
   FRINGE.forEach((f, i) => {

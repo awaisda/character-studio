@@ -17,17 +17,19 @@ export const DEFAULT_CAMERA = { x: 0, y: -320, zoom: 1, cx: 640, cy: 360 };
 
 export function createCharacter(spec, palette, { id = spec.id } = {}) {
   assertData(id, dataErrors(spec, palette));
-  applyShape(spec.shape); // body sliders saved in spec.json ("shape"); missing keys = 1
+  applyShape(spec.shape, spec.body); // body sliders saved in spec.json ("shape"); missing keys = 1
   const pal = palette;
   // outfit options (spec.outfit object; an array there is only the text description): missing keys = school uniform
-  const outfit = { top: "vest", bottom: "skirt", skirtPattern: "plain", tie: true, socks: "knee", ...(Array.isArray(spec.outfit) ? {} : spec.outfit) };
+  const outfit = { top: "vest", bottom: "skirt", skirtPattern: "plain", tie: true, socks: "knee", shoes: "loafers", ...(Array.isArray(spec.outfit) ? {} : spec.outfit) };
   const defs = [{ id: `${id}.irisGrad`, type: "linear", x1: 0, y1: 0, x2: 0, y2: 1, stops: [[0, pal.irisTop], [0.55, pal.iris], [1, pal.irisBottom]] }];
 
   function setup(pose, camera = DEFAULT_CAMERA) {
     // shape sliders are module state: re-apply this character's before each use, so several characters can share a scene
-    applyShape(spec.shape);
+    applyShape(spec.shape, spec.body);
     useHead(spec.head);
     const p = { ...defaultPose(), ...pose };
+    // an old back bends forward while the face still looks ahead
+    if (spec.stoop) { p["body.leanFwd"] += 9 * spec.stoop; p["head.pitch"] -= 5 * spec.stoop; }
     const corrections = clampPose(p);
     const skel = skeleton(p);
     const viewM = rotY(p["body.yaw"]);
@@ -48,7 +50,7 @@ export function createCharacter(spec, palette, { id = spec.id } = {}) {
     const { p, corrections, skel, viewM, toScreen, s, ox, oy } = setup(pose, opts.camera);
     const P = new Painter(id);
     P.group("root"); P.group("body", "root"); P.group("head", "root"); P.group("hair", "head");
-    const ctx = { id, pose: p, pal, P, k: s, skel, headXf: skel.head, toScreen, viewM, phys: opts.phys, outfit, time: opts.time ?? 0 };
+    const ctx = { id, spec, pose: p, pal, P, k: s, skel, headXf: skel.head, toScreen, viewM, phys: opts.phys, outfit, beard: spec.face.beard, wrinkles: spec.face.wrinkles, glasses: spec.face.glasses, time: opts.time ?? 0 };
     // contact shadow on the ground
     const gx = ox + p["body.hipShift"] * s, sh = Math.max(0.25, 1 - p["body.lift"] / 300);
     P.path("groundShadow", smoothClosed(ellipsePts(gx, oy, 70 * s * sh, 11 * s * sh, 20), 1), { fill: "#000000", opacity: 0.16 * sh, z: -1e4, parent: "root" });

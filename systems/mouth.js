@@ -3,6 +3,7 @@ import { clamp, lerp } from "../engine/math.js";
 import { smoothClosed, ribbon, ellipsePts, smoothOpen } from "../engine/drawlist.js";
 import { surfaceFrame, headSpace } from "./frame.js";
 import { onFace } from "./eyes.js";
+import { FEATURES } from "../parts/head.js";
 
 // Viseme -> mouth parameters (Preston Blair / Rhubarb set). Smile comes from the expression layer.
 export const VISEMES = {
@@ -22,7 +23,7 @@ export const VISEME_NAMES = Object.keys(VISEMES);
 export function mouthShape(p) {
   const o = p["mouth.open"], r = p["mouth.round"], press = p["mouth.press"];
   const sR = p["mouth.smile.R"], sL = p["mouth.smile.L"];
-  const hw = 3.1 * p["mouth.width"] * (1 - 0.35 * r) * (1 - 0.12 * press) * (1 + 0.08 * Math.max(0, (sR + sL) / 2));
+  const hw = 3.1 * p["mouth.width"] * (1 - 0.35 * r) * (1 - 0.12 * press) * (1 + 0.08 * Math.max(0, (sR + sL) / 2)) * (FEATURES.mouth ? 1 + r : 1); // a larger mouth rounds to an O, not to a slit
   const cR = [-hw, -sR * 3.4 + Math.max(0, -sR) * 0.6], cL = [hw, -sL * 3.4 + Math.max(0, -sL) * 0.6];
   const n = 9, vol = clamp((3.1 / hw) ** 0.7, 0.8, 2.2); // narrower mouth opens taller (volume kept)
   if (o < 0.04) {
@@ -50,9 +51,13 @@ export function drawMouth(ctx) {
   const fr = surfaceFrame([0.8, 40.5, 44.5], [0, 0.12, 1]);
   const vis = hs.facing(fr.n);
   if (vis < 0.05) return;
-  const z = hs.toScreen(fr.pos)[2] + 1, map = (pts) => onFace(hs, fr, pts, 0), op = clamp((vis - 0.05) / 0.2);
+  const z = hs.toScreen(fr.pos)[2] + 1, mw = FEATURES.mouth ?? 1, map = (pts) => onFace(hs, fr, mw === 1 ? pts : pts.map(([u, v]) => [u * mw, v * (v > 0 ? (1 + mw) / 2 : mw)]) /* full growth downward would run into the chin */, 0), op = clamp((vis - 0.05) / 0.2);
   const sh = mouthShape(p);
-  if (sh.closed) {
+  if (sh.closed && FEATURES.mouth) {
+    // a drawn lip line: the corners carry the expression
+    const w = p["mouth.press"], n = sh.line.length - 1;
+    P.path("mouth.line", ribbon(map(sh.line), sh.line.map((_, i) => (0.35 + (0.75 + 0.3 * w) * Math.sin((Math.PI * i) / n)) * k)), { fill: pal.mouthLine, z, parent: "head", opacity: op });
+  } else if (sh.closed) {
     // rest: soft tonal lens (the reference mouth is a small rounded, faintly open mark) plus the lip line
     // taller tonal oval with a faint dark core: reads as "a little open" like the reference
     // facereview 2026-12-14: lens 8 -> 10.4 tall, raised 1.2 (mouth_h 0.071 -> 0.100, ref 0.132)

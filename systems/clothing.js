@@ -66,10 +66,10 @@ function shadedCapsule(ctx, name, a, b, ra, rb, base, shade, z, sw = 1.5) {
 
 const PLEATS = 28; // reference shows ~16 knife pleats on the front half
 // shaped copies of the authored tables (see SHAPE in body.js), rebuilt at the start of every drawClothing
-let TORSO = TORSO0, SKIRT = SKIRT0, LEG_PROF = LEG0, ARM_PROF = ARM0;
+let TORSO = TORSO0, SKIRT = SKIRT0, KURTA, LEG_PROF = LEG0, ARM_PROF = ARM0;
 function applyShapeTables() {
   const S = SHAPE, W = S.weight;
-  ({ TORSO, SKIRT } = shapedVolumes());
+  ({ TORSO, SKIRT, KURTA } = shapedVolumes());
   // limbs grow slower than the multiplier: at the slider extremes full scaling made thighs wider than the hips
   const soft = (m) => 1 + (m - 1) * 0.6;
   LEG_PROF = LEG0.map(([t, r]) => [t, r * soft(W * (t < 0.47 ? S.thighs : 1))]);
@@ -105,21 +105,21 @@ export function drawClothing(ctx) {
   const zT = ctx.toScreen(skel.waist)[2] - 3;
   const hem = ctx.phys?.hem ? ctx.phys.hem() : [0, 0, 0];
   const breath = 1 + 0.02 * p["body.breath"];
-  const o = ctx.outfit ?? {}, knit = o.top !== "shirt";
+  const o = ctx.outfit ?? {}, hood = o.top === "hoodie", tee = o.top === "tshirt", kurta = o.top === "kurta", knit = !tee && !kurta && o.top !== "shirt";
+  // knees coming forward (sit, jump tuck) carry the front of the skirt with them: it drapes over the thighs
+  const kz = Math.max(skel.toRest(skel.kneeL)[2], skel.toRest(skel.kneeR)[2]);
+  // seated (knees far forward): rows below the hips fold up onto the lap so the hem rests on the thighs, not below the seat
+  const drape = clamp((kz - 10) / 30), seated = clamp((kz - 60) / 80);
+  const draped = (tbl) => { const hemY = tbl[tbl.length - 1][0]; return tbl.map(([y, a, b, bf]) => [y > -300 ? -300 + (y + 300) * lerp(1, 0.45, seated) : y, a, b, y > -300 ? Math.max(bf, kz * lerp(0.55, 1, (y + 300) / (hemY + 300)) + 6) : bf]); };
 
-  if (o.bottom === "pants") {
+  if (o.bottom === "pants" && kurta) { /* the kurta covers the seat */ } else if (o.bottom === "pants") {
     // trouser seat: waist-to-crotch rows of the skirt table, under the top; the legs (drawLeg) carry the trouser tubes
     const seat = stackOutline(ctx, SKIRT.slice(0, 3).map(([y, a, b, bf]) => [y, a, b, 0, bf]), 0);
     P.path("pants", smoothClosed(seat, 0.3), { fill: pal.skirtShadow, stroke: pal.line, sw: 1.5 * k, z: zT - 0.6, parent: "body" });
   } else {
   // pleated skirt (under the vest hem): shadow tone + lit inset, hem follows the hips with lag
-  // knees coming forward (sit, jump tuck) carry the front of the skirt with them: it drapes over the thighs
-  const kz = Math.max(skel.toRest(skel.kneeL)[2], skel.toRest(skel.kneeR)[2]);
-  const hemY = SKIRT[SKIRT.length - 1][0];
-  SKIRT = SKIRT.map(([y, a, b, bf]) => [y, a, b, y > -300 ? Math.max(bf, kz * lerp(0.55, 1, (y + 300) / (hemY + 300)) + 6) : bf]);
-  // seated (knees far forward): rows below the hips fold up onto the lap so the hem rests on the thighs, not below the seat
-  const drape = clamp((kz - 10) / 30), seated = clamp((kz - 60) / 80), sSm = lerp(0.2, 0.45, drape);
-  SKIRT = SKIRT.map(([y, a, b, bf]) => [y > -300 ? -300 + (y + 300) * lerp(1, 0.45, seated) : y, a, b, bf]);
+  const sSm = lerp(0.2, 0.45, drape);
+  SKIRT = draped(SKIRT);
   const sk = stackOutline(ctx, SKIRT.map(([y, a, b, bf]) => [y, a, b, 0, bf]), 0);
   const n = SKIRT.length;
   for (const i of [n - 1, n]) { sk[i][0] += hem[0] * k * 0.9 - 0.6 * p["body.lean"] * k; sk[i][1] += hem[1] * k * 0.4 + 0.1 * p["body.crouch"] * k * (1 - seated) + 4 * k * drape; }
@@ -159,8 +159,11 @@ export function drawClothing(ctx) {
   // top row interpolated at RIB_TOP so the band starts flush with the vest (no step out in side view)
   const ribTop = VEST[j].map((v, i) => (i ? lerp(VEST[j - 1][i], v, u) : RIB_TOP));
   // plain shirt (no knit top): same hanging body, tucked in at the rib line
-  const vest = stackOutline(ctx, knit ? VEST : [...VEST.slice(0, j), ribTop], 3);
-  const [cloth, clothShadow] = knit ? [pal.vest, pal.vestShadow] : [pal.shirt, pal.shirtShadow];
+  // a kurta is one piece from the shoulders to above the knee; its hem lags like the skirt's
+  const long = kurta && [...VEST.filter(([y]) => y < -300), ...draped(KURTA).map(([y, a, b, bf]) => [y, a, b, 0, bf])];
+  const vest = stackOutline(ctx, long || (knit || tee ? VEST : [...VEST.slice(0, j), ribTop]), 3);
+  if (kurta) for (const i of [long.length - 1, long.length]) { vest[i][0] += hem[0] * k * 0.9 - 0.6 * p["body.lean"] * k; vest[i][1] += hem[1] * k * 0.4 + 4 * k * drape; }
+  const [cloth, clothShadow] = knit || kurta ? [pal.vest, pal.vestShadow] : [pal.shirt, pal.shirtShadow];
   P.path("vest", smoothClosed(vest, 0.7), { fill: clothShadow, stroke: pal.line, sw: 1.6 * k, z: zT, parent: "body" });
   const cx = vest.reduce((s, q) => s + q[0], 0) / vest.length, cy = vest.reduce((s, q) => s + q[1], 0) / vest.length;
   P.path("vest.lit", smoothClosed(vest.map(([x, y]) => [cx + (x - cx) * 0.84 - 3 * k, cy + (y - cy) * 0.985 - 1 * k]), 0.7), { fill: cloth, z: zT + 0.01, parent: "body" });
@@ -177,13 +180,60 @@ export function drawClothing(ctx) {
     const f = (i / 14) * 1.4 * (front > 0 ? 1 : -1) + (front > 0 ? 0 : Math.PI);
     P.path(`vest.ribLine${i + 14}`, polyline([xy(surf(ctx, RIB_TOP + 3, f, 3.4, VEST)), xy(surf(ctx, VEST.at(-1)[0] - 3, f, 3.4, VEST))]), { stroke: pal.vestLine, sw: 0.5 * k, z: zT + 0.025, parent: "body", opacity: 0.55 });
   }
-  for (let i = -9; i <= 9; i++) {
+  if (!hood) for (let i = -9; i <= 9; i++) {
     const f = (i / 9) * 1.2 * (front > 0 ? 1 : -1) + (front > 0 ? 0 : Math.PI);
     P.path(`vest.knit${i + 9}`, polyline([xy(surf(ctx, -418, f, 3.1, VEST)), xy(surf(ctx, RIB_TOP - 4, f, 3.1, VEST))]), { stroke: pal.vestLine, sw: 0.4 * k, z: zT + 0.015, parent: "body", opacity: 0.22 });
   }
   }
 
-  if (front > 0.12) {
+  const rowsNow = long || VEST, arc = (y0, dip, w, out, from = 0) => Array.from({ length: 13 }, (_, i) => { const u = i / 6 - 1; return xy(surf(ctx, y0 + dip * (1 - u * u), u * w + from, out)); });
+  if (tee || kurta) {
+    // side seams and two soft folds, so the plain cloth does not read as a flat board
+    for (const f of [-0.5, 0.42]) { const g = f + (front > 0 ? 0 : Math.PI), yb = rowsNow.at(-1)[0]; P.path(`cloth.fold${f}`, smoothOpen([-360, lerp(-360, yb, 0.5), yb - 8].map((y, i) => xy(surf(ctx, y, g * (1 + 0.06 * i), 3.2, rowsNow))), 0.6), { stroke: clothShadow, sw: 1.1 * k, z: zT + 0.016, parent: "body", opacity: 0.8 }); }
+    if (front > 0.05) P.path("cloth.neck", smoothClosed([...arc(-448, 9, 0.9, 3.4), ...arc(-450, 0, 0.9, 1).reverse()], 0.5), { fill: pal.skinShadow, z: zT + 0.02, parent: "body" });
+    if (tee && front > 0.05) P.path("tshirt.neckband", smoothOpen(arc(-449, 10, 1, 3.8), 0.8), { stroke: clothShadow, sw: 3.4 * k, z: zT + 0.03, parent: "body" });
+    if (tee) P.path("tshirt.hem", smoothOpen(arc(VEST.at(-1)[0] - 5, 0, 1.45, 3.2, front > 0 ? 0 : Math.PI).map((q) => q), 0.8), { stroke: clothShadow, sw: 0.9 * k, z: zT + 0.03, parent: "body" });
+    if (kurta) {
+      const on = (y, f, out = 3.5) => xy(surf(ctx, y, f, out, rowsNow)), op = clamp((front - 0.12) * 3);
+      if (front > 0.12) {
+        P.path("kurta.placket", smoothClosed([on(-436, -0.07), on(-436, 0.07), on(-372, 0.07), on(-366, 0), on(-372, -0.07)], 0.1), { fill: cloth, stroke: pal.vestLine, sw: 0.9 * k, z: zT + 0.03, parent: "body", opacity: op });
+        for (const y of [-426, -408, -390]) P.path(`kurta.button${y}`, circle(on(y, 0), 1.7 * k), { fill: pal.vestLine, z: zT + 0.04, parent: "body", opacity: op });
+        for (const s of [-1, 1]) P.path(`kurta.collar${s > 0 ? "L" : "R"}`, smoothClosed([[-447, 1.5, 3], [-443, 0.9, 3.4], [-438, 0.12, 4], [-446, 0.1, 3.4], [-451, 0.8, 2.6], [-455, 1.5, 2]].map(([y, f, out]) => xy(surf(ctx, y, s * f, out))), 0.5), { fill: cloth, stroke: pal.line, sw: 1 * k, z: zT + 0.05, parent: "body", opacity: op });
+      }
+      for (const s of [-1, 1]) if (surf(ctx, -230, s * 1.5, 3, rowsNow)[2] > ctx.toScreen(skel.U([0, -230, 0], 0))[2] - 4) P.path(`kurta.slit${s > 0 ? "L" : "R"}`, polyline([xy(surf(ctx, -256, s * 1.5, 3.2, rowsNow)), xy(surf(ctx, rowsNow.at(-1)[0], s * 1.5, 3.2, rowsNow))]), { stroke: pal.vestLine, sw: 1.3 * k, z: zT + 0.03, parent: "body" });
+    }
+  }
+  if (hood) {
+    const W = SHAPE.weight, turned = front <= 0.12;
+    // the hood hangs behind the neck as a soft bag: lumps beside the neck from the front, a rounded pouch from the back
+    const bag = stackOutline(ctx, [[-463, 13, 15, 1, 2], [-457, 25, 23, 1, 1], [-447, 31, 30 * W, 1, -2], [-434, 31, 36 * W, 1, -8], [-421, 24, 37 * W, 1, -16], [-409, 11, 35 * W, 1, -24]], 1);
+    P.path("hoodie.hood", smoothClosed(bag, 0.9), { fill: turned ? pal.vest : pal.vestShadow, stroke: pal.line, sw: 1.3 * k, z: turned ? zT + 0.2 : zT - 0.3, parent: "body" });
+    if (front < -0.3) {
+      const onBag = (u, y, b) => xy(ctx.toScreen(skel.U([u, y, -b * W], 1)));
+      P.path("hoodie.hoodOpen", smoothClosed([onBag(-24, -456, 20), onBag(-13, -448, 29), onBag(0, -444, 32), onBag(13, -448, 29), onBag(24, -456, 20), onBag(12, -463, 18), onBag(0, -465, 16), onBag(-12, -463, 18)], 0.8), { fill: pal.vestLine, stroke: pal.line, sw: 0.9 * k, z: zT + 0.21, parent: "body" });
+      P.path("hoodie.hoodSeam", smoothOpen([onBag(0, -443, 34), onBag(0.6, -428, 37), onBag(0, -411, 36)], 0.6), { stroke: pal.vestLine, sw: 0.9 * k, z: zT + 0.21, parent: "body" });
+    }
+    if (front > 0.12) {
+      const on = (y, f, out = 3.8) => xy(surf(ctx, y, f, out, VEST));
+      // neck opening with the two hood edges crossing at the throat
+      P.path("hoodie.inner", smoothClosed([...arc(-449, 25, 1.05, 3.4), ...arc(-452, 0, 1.05, 1).reverse()], 0.5), { fill: pal.vestLine, z: zT + 0.021, parent: "body" });
+      // the throat runs down into the opening, in front of the hood that hangs behind it
+      const th = (u, y, f) => xy(ctx.toScreen(skel.U([u, y, f], 1)));
+      P.path("hoodie.throat", smoothClosed([th(-9.6, -466, 8), th(-10.2, -455, 14), th(-9, -443, 20), th(0, -433, 24), th(9, -443, 20), th(10.2, -455, 14), th(9.6, -466, 8)], 0.7), { fill: pal.skin, z: zT + 0.022, parent: "body" });
+      P.path("hoodie.throatShade", smoothClosed([th(-7.4, -470, 8), th(-7, -463, 10), th(0, -457, 14), th(7, -463, 10), th(7.4, -470, 8)], 0.5), { fill: pal.skinShadow, z: zT + 0.023, parent: "body" });
+      for (const s of [1, -1]) {
+        const c = [[-459, 2.0, 8], [-453, 1.45, 7], [-443, 0.95, 5.5], [-431, 0.42, 5], [-421, -0.06, 4.6]].map(([y, f, out]) => xy(surf(ctx, y, s * f, out)));
+        P.path(`hoodie.edge${s > 0 ? "L" : "R"}`, tube(c, [3.2, 5, 5.8, 5.4, 3.2].map((r) => r * k)), { fill: s > 0 ? pal.vest : pal.vestShadow, stroke: pal.line, sw: 1.1 * k, z: zT + (s > 0 ? 0.055 : 0.05), parent: "body" });
+        const st = [on(-421, s * 0.17, 6), on(-408, s * 0.2, 5.5), on(-393, s * 0.17, 5)];
+        P.path(`hoodie.eyelet${s > 0 ? "L" : "R"}`, circle(st[0], 1.9 * k), { fill: pal.vestLine, z: zT + 0.058, parent: "body" });
+        P.path(`hoodie.string${s > 0 ? "L" : "R"}`, smoothOpen(st, 0.6), { stroke: pal.shirt, sw: 2.6 * k, z: zT + 0.06, parent: "body" });
+        P.path(`hoodie.stringEnd${s > 0 ? "L" : "R"}`, circle(st[2], 2 * k), { fill: pal.shirt, stroke: pal.vestLine, sw: 0.6 * k, z: zT + 0.061, parent: "body" });
+      }
+      P.path("hoodie.pocket", smoothClosed([on(-359, -0.42), on(-359, 0.42), on(-340, 0.74), on(-325, 0.78), on(-325, -0.78), on(-340, -0.74)], 0.12), { fill: pal.vest, stroke: pal.line, sw: 1.1 * k, z: zT + 0.03, parent: "body" });
+      for (const s of [-1, 1]) P.path(`hoodie.pocketHem${s > 0 ? "L" : "R"}`, polyline([on(-358, s * 0.37), on(-340, s * 0.69), on(-328, s * 0.73)]), { stroke: pal.vestLine, sw: 0.8 * k, z: zT + 0.031, parent: "body" });
+    }
+  }
+  if (front > 0.12 && !hood && !tee && !kurta) {
     const op = clamp((front - 0.12) * 3);
     // white shirt in a deep V neckline, ribbed V trim, collar points and a blue ribbon tie
     const V = [surf(ctx, -439, -0.75, 3.2), surf(ctx, -392, -0.06, 3.3), surf(ctx, -392, 0.06, 3.3), surf(ctx, -439, 0.75, 3.2)].map(xy);
@@ -218,7 +268,7 @@ export function drawClothing(ctx) {
   const zc = front > 0 ? zT + 0.02 : ctx.toScreen(skel.neckBase)[2] + 1;
   // tapered ends: square ends showed as little boxes beside the neck
   const band = ring.map(xy).concat(ring.slice().reverse().map((q, i) => [q[0], q[1] - 4.5 * k * Math.sin((Math.PI * i) / 10)]));
-  if (front > -0.3) P.path("shirt.collarBand", smoothClosed(band, 0.4), { fill: pal.shirt, stroke: pal.line, sw: 1.1 * k, z: zc, parent: "body" }); // hidden under the long hair from behind
+  if ((front > -0.3 || ctx.spec.head.ears) && !hood && !tee) P.path("shirt.collarBand", smoothClosed(band, 0.4), { fill: kurta ? pal.vest : pal.shirt, stroke: pal.line, sw: 1.1 * k, z: zc, parent: "body" }); // hidden under the long hair from behind
 
   for (const s of ["L", "R"]) drawArm(ctx, s);
   for (const s of ["L", "R"]) drawLeg(ctx, s);
@@ -228,18 +278,20 @@ function drawArm(ctx, s) {
   const { P, pal, k, skel } = ctx;
   const sh = ctx.toScreen(skel[`shoulder${s}`]), el = ctx.toScreen(skel[`elbow${s}`]), wr = ctx.toScreen(skel[`wrist${s}`]);
   const z = (sh[2] + el[2] + wr[2]) / 3 + 0.5;
-  // bare arm, then the short white sleeve over the upper arm
-  if (ctx.outfit?.top === "cardigan") {
-    // long knit sleeve over the whole arm (follows the IK arm like the bare one), rib cuff at the wrist
-    shadedTube(ctx, `arm${s}`, sh, el, wr, ARM_PROF.map(([t, r]) => [t, r + 3]), pal.vest, pal.vestShadow, z);
-    const { pts, radii } = profilePts(sh, el, wr, [[0.9, 9.6], [0.97, 9.4]], k), ax = el[0] - wr[0], ay = el[1] - wr[1], al = Math.hypot(ax, ay) || 1;
-    for (let i = 0; i < 2; i++) P.path(`sleeve${s}.cuff${i}`, polyline([[pts[i][0] - ay / al * radii[i], pts[i][1] + ax / al * radii[i]], [pts[i][0] + ay / al * radii[i], pts[i][1] - ax / al * radii[i]]]), { stroke: pal.vestLine, sw: 0.9 * k, z: z + 0.01, parent: "body" });
+  const top = ctx.outfit?.top;
+  if (top === "hoodie" || top === "kurta" || top === "cardigan") {
+    // slim at the shoulder so it runs on from the body, roomy at the elbow, gathered (hoodie) or straight (kurta) at the wrist
+    const ease = top === "cardigan" ? [[0, -4.5], [0.1, -1.5], [0.3, 2], [0.5, 3], [1, 3]] : top === "hoodie" ? [[0, -5], [0.1, -1.8], [0.3, 2], [0.5, 4], [0.72, 4.4], [0.86, 4.6], [0.9, 2.6], [1, 2.4]] : [[0, -5], [0.1, -1.8], [0.3, 1.6], [0.5, 3.4], [0.8, 4.4], [1, 5.4]];
+    const r = (t) => { const i = Math.max(1, ARM_PROF.findIndex(([u]) => u >= t)), [a, b] = [ARM_PROF[i - 1], ARM_PROF[i]]; return lerp(a[1], b[1], (t - a[0]) / (b[0] - a[0])); };
+    shadedTube(ctx, `arm${s}`, sh, el, wr, ease.map(([t, e]) => [t, r(t) + e]), pal.vest, pal.vestShadow, z);
+    const { pts, radii } = profilePts(sh, el, wr, top === "cardigan" ? [[0.9, r(0.9) + 3], [0.97, r(0.97) + 3]] : top === "hoodie" ? [[0.885, r(0.885) + 3], [0.93, r(0.93) + 2.4], [0.97, r(0.97) + 2.3]] : [[0.95, r(0.95) + 4.8]], k), ax = el[0] - wr[0], ay = el[1] - wr[1], al = Math.hypot(ax, ay) || 1;
+    pts.forEach((q, i) => P.path(`sleeve${s}.cuff${i}`, polyline([[q[0] - ay / al * radii[i], q[1] + ax / al * radii[i]], [q[0] + ay / al * radii[i], q[1] - ax / al * radii[i]]]), { stroke: pal.vestLine, sw: (i ? 0.7 : 1.1) * k, z: z + 0.01, parent: "body" }));
     return;
   }
-  shadedTube(ctx, `arm${s}`, sh, el, wr, ARM_PROF, pal.skin, pal.skinShadow, z);
+  shadedTube(ctx, `arm${s}`, sh, el, wr, top === "tshirt" ? ARM_PROF.map(([t, r]) => [t, r - 5 * Math.max(0, 1 - t / 0.25)]) : ARM_PROF, pal.skin, pal.skinShadow, z);
   // short sleeve: round over the shoulder, flares open to a flat hem at 55% of the upper arm (reference hem)
   const se = [lerp(sh[0], el[0], 0.55), lerp(sh[1], el[1], 0.55)], dx = se[0] - sh[0], dy = se[1] - sh[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
-  const r0 = 13 * k * SHAPE.arms, r1 = 14 * k * SHAPE.arms, cap = []; // gentle flare: 15.5 read as a square box
+  const r0 = (ctx.outfit?.top === "tshirt" ? 11 : 13) * k * SHAPE.arms, r1 = 14 * k * SHAPE.arms, cap = []; // gentle flare: 15.5 read as a square box
   for (let i = 1; i < 6; i++) { const a = Math.PI * (i / 6); cap.push([sh[0] + (nx * Math.cos(a) - ux * Math.sin(a)) * r0, sh[1] + (ny * Math.cos(a) - uy * Math.sin(a)) * r0]); }
   // hem bows down in the middle (cloth hangs), sharp only at its two corners
   const sleeve = [[se[0] - nx * r1, se[1] - ny * r1], [sh[0] - nx * r0, sh[1] - ny * r0], ...cap.reverse(), [sh[0] + nx * r0, sh[1] + ny * r0], [se[0] + nx * r1, se[1] + ny * r1], [se[0] + ux * 3 * k, se[1] + uy * 3 * k]];
@@ -260,7 +312,11 @@ function drawLeg(ctx, s) {
   const prof = LEG_PROF.map(([t, r]) => [t, r * (1 + 0.15 * Math.max(0, 1 - t / 0.5))]);
   const o = ctx.outfit ?? {};
   // straight trousers: thigh plus ease, never narrower than the hem below the knee; they cover the socks
-  if (o.bottom === "pants") shadedTube(ctx, `leg${s}`, hip, kn, an, prof.map(([t, r]) => [t, Math.max(r + 2.5, 14)]), pal.skirt, pal.skirtShadow, z);
+  if (o.bottom === "pants") {
+    // the hem ends on the shoe: the tube's round end at the ankle itself came out under the sole
+    const hemAt = [lerp(an[0], kn[0], 0.07), lerp(an[1], kn[1], 0.07), an[2]];
+    shadedTube(ctx, `leg${s}`, hip, kn, hemAt, prof.map(([t, r]) => [t, Math.max(r + 2.5, 15)]), pal.skirt, pal.skirtShadow, z);
+  }
   else {
   shadedTube(ctx, `leg${s}`, hip, kn, an, prof, pal.skin, pal.skinShadow, z);
   // kneecap: short curve under the knee + a soft line along the inner thigh
@@ -281,7 +337,7 @@ function drawLeg(ctx, s) {
   }
   // slim school loafer: section model in parts/shoe.js (profile + footprint), rotated with the foot (turn-out, pitch),
   // outline traced once; sole band, welt, saddle strap and collar opening are inner shapes on top
-  const SH = { shoes: pal.shoe ?? "#4A2E1F", sole: pal.shoeSole ?? "#2A1A12", welt: "#8A6048", lit: "#7A5240", inside: "#1A100B" };
+  const sneaker = o.shoes === "sneakers", SH = { shoes: pal.shoe ?? "#4A2E1F", sole: pal.shoeSole ?? "#2A1A12", welt: sneaker ? pal.line : "#8A6048", lit: sneaker ? "#FFFFFF" : "#7A5240", inside: "#1A100B" };
   const A = skel[`ankle${s}`], pitch = p[`foot.${s}.pitch`] * Math.PI / 180, m = s === "L" ? 1 : -1, R = rotY(m * (s === "L" ? 15 : 12));
   // shoe length ~1.1 head heights; the ankle is 12 above the ground
   const SL = 80;
@@ -289,13 +345,14 @@ function drawLeg(ctx, s) {
     x *= SL * m; zz *= SL; const y = 12 - h * SL, c = Math.cos(pitch), sn = Math.sin(pitch);
     return ctx.toScreen(add(A, mv(R, [x, y * c - zz * sn, y * sn + zz * c])));
   };
-  const S = shoeShape(fp), zf = S.zmax - 30 + 0.05, sm = (q) => smoothClosed(thin(q, 0.8 * k * k), 1);
+  const S = shoeShape(fp, o.shoes), zf = S.zmax - 30 + 0.05, sm = (q) => smoothClosed(thin(q, 0.8 * k * k), 1);
   const outline = sm(S.outline);
   P.path(`shoe${s}`, outline, { fill: SH.shoes, z: zf, parent: "body" });
   P.path(`shoe${s}.sole`, sm(S.sole), { fill: SH.sole, z: zf + 0.01, parent: "body" });
   for (const [i, r] of S.welt.entries()) P.path(`shoe${s}.welt${i}`, smoothOpen(r, 0.6), { stroke: SH.welt, sw: 0.7 * k, z: zf + 0.012, parent: "body", opacity: 0.85 });
   for (const [i, r] of S.ridge.entries()) P.path(`shoe${s}.lit${i}`, smoothOpen(r, 0.6), { stroke: SH.lit, sw: 3 * k, z: zf + 0.013, parent: "body", opacity: 0.35 });
   for (const [i, r] of S.strap.entries()) P.path(`shoe${s}.strap${i}`, smoothOpen(r, 0.6), { stroke: pal.line, sw: 0.7 * k, z: zf + 0.014, parent: "body", opacity: 0.8 });
+  if (S.laces.length) P.path(`shoe${s}.laces`, S.laces.map((r) => polyline(r)).join(""), { stroke: SH.sole, sw: 2.2 * k, z: zf + 0.018, parent: "body" });
   // collar opening: dark inside, the sock goes down into it (sock stub clipped to the opening)
   const col = smoothClosed(S.collar, 0.8), aT = ctx.toScreen(add(A, [0, -8, 0])), dn = ctx.toScreen(add(A, [0, 10, 0]));
   P.path(`shoe${s}.collar`, col, { fill: SH.inside, z: zf + 0.015, parent: "body" });

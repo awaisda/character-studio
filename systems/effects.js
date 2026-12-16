@@ -5,7 +5,7 @@ import { surfaceFrame, headSpace, mapPts } from "./frame.js";
 
 export function drawEffects(ctx) {
   const { pose: p, P, pal, k } = ctx, hs = headSpace(ctx);
-  const blush = p["fx.blush"];
+  const blush = ctx.spec.face.blush === false ? Math.max(0, p["fx.blush"] - 0.3) * 0.6 : p["fx.blush"];
   for (const side of ["R", "L"]) {
     const m = side === "R" ? -1 : 1;
     const fr = surfaceFrame([m * 22, 32, 36], [m * 0.5, 0.1, 1], m), vis = hs.facing(fr.n);

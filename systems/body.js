@@ -1,6 +1,6 @@
 // Skeleton: pelvis, spine, shoulders, two-bone IK arms and legs with joint limits, head transform.
 import { add, sub, mul, mv, mm, rotYXZ, norm } from "../engine/math.js";
-import { pushOutOfBody } from "./volumes.js";
+import { pushOutOfBody, BODY } from "./volumes.js";
 import { solveTwoBone } from "../engine/ik.js";
 
 // headOffset z -9: the neck axis sits 9 head units in front of the head centre (reference side view)
@@ -14,13 +14,15 @@ export const REST = {
 export const SHAPE_KEYS = { height: [1, 0.75, 1.25], head: [1, 0.75, 1.3], shoulders: [1, 0.8, 1.25], weight: [1, 0.75, 1.5], bust: [1, 0.3, 1.8], waist: [1, 0.8, 1.4], hips: [1, 0.8, 1.4], thighs: [1, 0.8, 1.5], arms: [1, 0.8, 1.5] };
 export const SHAPE = Object.fromEntries(Object.entries(SHAPE_KEYS).map(([k, [d]]) => [k, d]));
 const BASE = { ...REST };
-export function applyShape(s = {}) {
+export function applyShape(s = {}, body = "female") {
+  BODY.type = body;
   for (const k in SHAPE_KEYS) { const [d, lo, hi] = SHAPE_KEYS[k]; SHAPE[k] = Math.min(hi, Math.max(lo, +(s[k] ?? d))); }
   const L = SHAPE.height;
   REST.thigh = BASE.thigh * L; REST.shin = BASE.shin * L;
   REST.legExtra = BASE.legExtra + (BASE.thigh + BASE.shin) * (L - 1); // pelvis rises with the legs so feet stay on the ground
   REST.headScale = BASE.headScale * SHAPE.head;
   REST.shoulderW = BASE.shoulderW * SHAPE.shoulders;
+  REST.pivotY = BASE.pivotY + (body === "male" ? 7 : 0); // a thicker, shorter neck
   REST.hipW = BASE.hipW * (1 + (SHAPE.hips * SHAPE.weight - 1) * 0.8);
   return SHAPE;
 }

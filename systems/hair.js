@@ -71,7 +71,7 @@ export function lockRoots() {
   return r;
 }
 // chain response: the long heavy curtain lags and swings most, side locks less, short bangs stay crisp
-export const LOCK_PHYS = (name) => (name.startsWith("curtain") ? { k: 360, kTip: 40, damp: 0.13, hang: 0.7, wind: 1, maxOffset: 22 } : name.startsWith("side") ? { k: 260, kTip: 40, damp: 0.13, hang: 0.5, wind: 0.8, maxOffset: 25 } : { k: 500, kTip: 150, damp: 0.18, hang: 0.15, wind: 0.25, maxOffset: 8 });
+export const LOCK_PHYS = (name) => (name.startsWith("curtain") ? { k: 360, kTip: 40, damp: 0.13, hang: 0.7, wind: 1, maxOffset: 22 } : name.startsWith("side") ? { k: 260, kTip: 40, damp: 0.13, hang: 0.5, wind: 0.8, maxOffset: 25 } : name.startsWith("tail") ? { k: 300, kTip: 48, damp: 0.09, hang: 0.55, wind: 1, maxOffset: 34 } : { k: 500, kTip: 150, damp: 0.18, hang: 0.15, wind: 0.25, maxOffset: 8 });
 /** Body spheres the hair collides with (body-local): shoulders, chest, upper back. */
 export const hairColliders = (skel) => [[skel.shoulderL, 15], [skel.shoulderR, 15], [skel.chest, 27], [add(skel.chest, [0, 18, -10]), 24]];
 

@@ -34,6 +34,7 @@ export function dataErrors(spec, palette) {
   if (!spec?.head) return [...e, "head: missing (load characters/<id>/head.json into spec.head, see tools/character.mjs)"];
   const h = schemaErrors(HEAD_TABLES, spec.head, "head");
   if (!h.length) for (const k of ["face", "crown", "curtain"]) spec.head[k].forEach((r, i, t) => { if (i && !(r[0] > t[i - 1][0])) h.push(`head.${k}[${i}]: rows must go down, y ${r[0]} comes after ${t[i - 1][0]}`); });
+  if (!h.length) (spec.head.tails ?? []).forEach((t, i) => { if (t.pts.length !== t.w.length) h.push(`head.tails[${i}]: ${t.pts.length} points but ${t.w.length} widths`); });
   return [...e, ...h];
 }
 
@@ -43,13 +44,14 @@ const colourName = (names, hex) => { const c = rgb(hex); return nearest(names, (
 
 /** What the data really shows, in the spec's own words. */
 export const looks = (palette, head) => ({
-  hair: { colour: colourName(HAIR_COLOURS, palette.hair), length: nearest(HAIR_LENGTHS, (y) => Math.abs(y - head.curtain.at(-1)[0])), fringe: head.fringe.length ? "side-swept" : "none" },
+  hair: { colour: colourName(HAIR_COLOURS, palette.hair), length: nearest(HAIR_LENGTHS, (y) => Math.abs(y - Math.max(head.curtain.at(-1)[0], ...(head.tails ?? []).map((t) => t.pts.at(-1)[1] + (t.bun ? 0 : 2 * t.w.at(-1)))))), fringe: head.fringe.length ? "side-swept" : "none", ...(head.tails && { tied: true }) },
   face: { eyeColour: colourName(EYE_COLOURS, palette.iris) },
 });
 
 /** Descriptions in the spec that do not match the palette or the head tables. Call after dataErrors found nothing. */
 export function lookErrors(spec, palette) {
   const real = looks(palette, spec.head), e = [];
+  if (spec.hair.tied && !spec.head.tails) e.push("spec.hair.tied: says tied, but head.json has no tails");
   for (const part in real) for (const k in real[part]) if (spec[part][k] !== real[part][k]) e.push(`spec.${part}.${k}: says "${spec[part][k]}", but the data draws "${real[part][k]}"`);
   return e;
 }
