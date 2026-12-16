@@ -1,50 +1,48 @@
 {
   "id": "sana_001",
   "name": "Sana",
-  "version": 1,
+  "version": 2,
   "style": "style.json",
   "palette": "palette.json",
   "landmarks": "landmarks.json",
-  "age": 22,
+  "age": 19,
   "personality": [
-    "intelligent",
-    "curious",
-    "friendly",
-    "confident",
-    "empathetic",
+    "quick",
+    "sporty",
     "playful",
-    "expressive"
+    "open-hearted",
+    "brave"
   ],
   "face": {
-    "shape": "soft oval, tapered jaw, rounded chin",
-    "eyes": "large almond",
-    "eyeColour": "grey",
+    "shape": "round, full cheeks, small chin",
+    "eyes": "big, round",
+    "eyeColour": "amber",
     "nose": "small anime",
     "blush": true
   },
   "hair": {
     "colour": "auburn",
-    "length": "waist",
+    "length": "shoulder",
     "texture": "straight",
-    "fringe": "side-swept"
+    "fringe": "side-swept",
+    "tied": true
   },
-  "outfit": [
-    "navy ribbed sweater vest",
-    "white short-sleeve shirt with collar",
-    "light blue ribbon tie",
-    "dark grey pleated skirt",
-    "black knee socks",
-    "brown loafers"
-  ],
+  "outfit": {
+    "top": "hoodie",
+    "bottom": "pants",
+    "tie": false,
+    "socks": "ankle",
+    "shoes": "sneakers"
+  },
   "shape": {
-    "height": 1.08,
-    "head": 0.983,
-    "shoulders": 1.139,
-    "weight": 1.05,
-    "bust": 1.05,
+    "height": 0.88,
+    "head": 1.04,
+    "shoulders": 1,
+    "weight": 1.08,
+    "bust": 0.75,
     "waist": 1.06,
-    "hips": 1.06,
-    "thighs": 0.84,
-    "arms": 0.95
+    "hips": 1.02,
+    "thighs": 1.05,
+    "arms": 1.02
   }
 }
