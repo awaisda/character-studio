@@ -1,0 +1,52 @@
+{
+  "id": "nana_001",
+  "name": "Nana Jaan",
+  "version": 2,
+  "style": "style.json",
+  "palette": "palette.json",
+  "landmarks": "landmarks.json",
+  "age": 72,
+  "personality": [
+    "sanjeeda",
+    "meherban"
+  ],
+  "face": {
+    "shape": "long oval, narrow chin",
+    "eyes": "medium",
+    "eyeColour": "brown",
+    "nose": "small anime",
+    "blush": false,
+    "beard": "full",
+    "glasses": false,
+    "wrinkles": 1
+  },
+  "hair": {
+    "texture": "straight",
+    "colour": "white",
+    "length": "short",
+    "fringe": "none"
+  },
+  "outfit": {
+    "top": "kurta",
+    "bottom": "pants",
+    "tie": false,
+    "socks": "ankle",
+    "shoes": "loafers"
+  },
+  "shape": {
+    "height": 0.96,
+    "head": 1.02,
+    "shoulders": 1.14,
+    "weight": 1.06,
+    "bust": 1,
+    "waist": 1,
+    "hips": 1,
+    "thighs": 1,
+    "arms": 1.12
+  },
+  "body": "male",
+  "stoop": 1,
+  "voice": {
+    "tts": "ur-PK-AsadNeural"
+  }
+}

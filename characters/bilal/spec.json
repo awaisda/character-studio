@@ -1,0 +1,52 @@
+{
+  "id": "bilal_001",
+  "name": "Bilal",
+  "version": 2,
+  "style": "style.json",
+  "palette": "palette.json",
+  "landmarks": "landmarks.json",
+  "age": 26,
+  "personality": [
+    "pur-sukoon",
+    "madadgar",
+    "khush mizaj"
+  ],
+  "face": {
+    "shape": "wide jaw, broad chin",
+    "eyes": "medium",
+    "eyeColour": "dark brown",
+    "nose": "small anime",
+    "blush": false,
+    "beard": "none",
+    "glasses": false,
+    "wrinkles": 0
+  },
+  "hair": {
+    "texture": "straight",
+    "colour": "black",
+    "length": "short",
+    "fringe": "side-swept"
+  },
+  "outfit": {
+    "top": "tshirt",
+    "bottom": "pants",
+    "tie": false,
+    "socks": "ankle",
+    "shoes": "sneakers"
+  },
+  "shape": {
+    "height": 1.1,
+    "head": 1.02,
+    "shoulders": 1.2,
+    "weight": 1.06,
+    "bust": 1,
+    "waist": 1,
+    "hips": 1,
+    "thighs": 1,
+    "arms": 1.12
+  },
+  "body": "male",
+  "voice": {
+    "tts": "ur-PK-AsadNeural"
+  }
+}

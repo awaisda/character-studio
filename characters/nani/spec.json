@@ -1,0 +1,54 @@
+{
+  "id": "nani_001",
+  "name": "Nani Amma",
+  "version": 2,
+  "style": "style.json",
+  "palette": "palette.json",
+  "landmarks": "landmarks.json",
+  "age": 70,
+  "personality": [
+    "narm dil",
+    "hoshiyar",
+    "kahani sunane wali"
+  ],
+  "face": {
+    "shape": "round, full cheeks, small chin",
+    "eyes": "big",
+    "eyeColour": "brown",
+    "nose": "small anime",
+    "blush": true,
+    "beard": "none",
+    "glasses": true,
+    "wrinkles": 1
+  },
+  "hair": {
+    "texture": "straight",
+    "colour": "white",
+    "length": "short",
+    "fringe": "side-swept",
+    "tied": true
+  },
+  "outfit": {
+    "top": "cardigan",
+    "bottom": "pants",
+    "tie": false,
+    "socks": "ankle",
+    "shoes": "loafers"
+  },
+  "shape": {
+    "height": 0.864,
+    "head": 1.02,
+    "shoulders": 0.95,
+    "weight": 1.3,
+    "bust": 1,
+    "waist": 1.2,
+    "hips": 1.15,
+    "thighs": 1,
+    "arms": 1
+  },
+  "body": "female",
+  "stoop": 1,
+  "voice": {
+    "tts": "ur-PK-UzmaNeural"
+  }
+}

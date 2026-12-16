@@ -1,0 +1,27 @@
+{
+  "profile": "modern-anime",
+  "lineWeight": {
+    "body": 1.7,
+    "face": 1.7,
+    "hair": 1.3,
+    "hands": 0.95
+  },
+  "shading": "two-tone cel: shadow tone with ink outline, lit tone inset toward an upper-left light",
+  "light": [
+    -0.24,
+    -0.12
+  ],
+  "eyes": {
+    "highlights": 3,
+    "lashFlick": true,
+    "crease": true
+  },
+  "futureProfiles": [
+    "chibi",
+    "shonen",
+    "shojo",
+    "cinematic-anime",
+    "fantasy-anime",
+    "2d-cartoon"
+  ]
+}
