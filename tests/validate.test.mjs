@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
 import { dataErrors, lookErrors } from "../engine/validate.js";
 import { createCharacter } from "../engine/character.js";
 import { loadCharacter } from "../tools/character.mjs";
 
 const good = () => structuredClone(loadCharacter("zara"));
-for (const id of ["zara", "mira", "sana"]) test(`data: ${id} is valid and described truly`, () => {
+for (const id of readdirSync(new URL("../characters/", import.meta.url))) test(`data: ${id} is valid and described truly`, () => {
   const { spec, palette } = loadCharacter(id);
   assert.deepEqual([...dataErrors(spec, palette), ...lookErrors(spec, palette)], []);
 });
@@ -17,7 +18,7 @@ const BAD = [
   ["a misspelled slider", (c) => (c.spec.shape.hieght = 1), /^spec\.shape\.hieght: unknown field/],
   ["a slider out of range", (c) => (c.spec.shape.height = 3), /^spec\.shape\.height: 3 is outside 0\.75\.\.1\.25/],
   ["a wrong type", (c) => (c.spec.age = "22"), /^spec\.age: expected integer, got "22"/],
-  ["a garment the rig cannot draw", (c) => (c.spec.outfit = { top: "kurta" }), /^spec\.outfit\.top: "kurta" is not one of: vest, shirt, cardigan/],
+  ["a garment the rig cannot draw", (c) => (c.spec.outfit = { top: "jacket" }), /^spec\.outfit\.top: "jacket" is not one of: vest, shirt, cardigan/],
   ["a bad id", (c) => (c.spec.id = "Zara 1"), /^spec\.id:/],
   ["no personality", (c) => (c.spec.personality = []), /^spec\.personality: has 0 items/],
   ["a bad colour", (c) => (c.palette.hair = "brown"), /^palette\.hair: "brown" does not match/],
@@ -25,6 +26,7 @@ const BAD = [
   ["no head tables", (c) => delete c.spec.head, /^head: missing/],
   ["a short head row", (c) => c.spec.head.face[3].pop(), /^head\.face\[3\]: has 4 items, needs 5/],
   ["a head number that is not a number", (c) => (c.spec.head.crown[2][1] = null), /^head\.crown\[2\]\[1\]: expected number/],
+  ["a tail with a missing width", (c) => (c.spec.head.tails = [{ pts: [[0, 0, 0], [0, 9, 0], [0, 20, 0], [0, 30, 0]], w: [3, 4, 3], band: 0.1 }]), /^head\.tails\[0\]: 4 points but 3 widths/],
   ["head rows out of order", (c) => c.spec.head.face.reverse(), /^head\.face\[1\]: rows must go down/],
 ];
 for (const [what, spoil, message] of BAD) test(`data: ${what} is refused`, () => {
@@ -46,14 +48,16 @@ test("looks: a description that does not match the colours or the hair length is
 });
 
 test("form: the example answers of docs/character-form.md make a valid character, bad answers are all listed", async () => {
-  const { readFileSync } = await import("node:fs");
   const { readForm, formToCharacter } = await import("../tools/describe.mjs");
   const blank = readFileSync(new URL("../docs/character-form.md", import.meta.url), "utf8");
-  assert.throws(() => formToCharacter(readForm(blank)), /18 jawab theek karein/); // all but the optional voice
+  assert.throws(() => formToCharacter(readForm(blank)), /17 jawab theek karein/); // all but the optional beard, glasses, shoes and voice
   const a = readForm(blank.replace(/Misaal: (.*?)(\r?\n)Jawab:/g, "Misaal: $1$2Jawab: $1"));
   const { id, overrides: o } = formToCharacter(a), z = good();
   assert.equal(id, "hina");
   const spec = { ...z.spec, ...o.spec, shape: { ...z.spec.shape, ...o.shape }, head: { ...z.spec.head, ...o.head } }, palette = { ...z.palette, ...o.palette };
   assert.deepEqual(dataErrors(spec, palette), []);
-  assert.throws(() => formToCharacter({ ...a, Jins: "mard", "Neeche ka rang": "#12" }), /Jins: "mard"[\s\S]*Neeche ka rang: "#12"/);
+  assert.throws(() => formToCharacter({ ...a, Jins: "robot", "Neeche ka rang": "#12" }), /Jins: "robot"[\s\S]*Neeche ka rang: "#12"/);
+  assert.throws(() => formToCharacter({ ...a, Umar: "9" }), /Umar: 9 saal ka bacha abhi nahi/);
+  assert.throws(() => formToCharacter({ ...a, Daarhi: "daarhi" }), /Daarhi: sirf mard/);
+  assert.throws(() => formToCharacter({ ...a, "Oopar ka kapda": "hoodie", Tie: "laal" }), /Tie: hoodie ke saath/);
 });
