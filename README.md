@@ -4,13 +4,16 @@ A 2.5D vector character rig and animation engine in plain JavaScript (ES modules
 
 ## Characters
 
-All three wear the same garments: sweater vest, short-sleeve shirt, ribbon tie, pleated skirt, knee socks, loafers.
-
 | Folder | What is its own |
 |---|---|
-| `characters/zara/` | the base character, fitted to a reference picture: black hair, cream vest, blue tie |
-| `characters/mira/` | own face and hair tables (`head.json`), colours and body sliders: brown hair, green eyes, grey vest, red tie |
-| `characters/sana/` | colours and body sliders only; face and hair shape are Zara's: auburn hair, grey eyes, navy vest |
+| `characters/zara/` | internal test character, fitted to a reference picture of unknown licence: long black hair, school uniform. Do not sell or publish her |
+| `characters/mira/` | made from Zara with own face and hair tables: shoulder-length brown hair, green eyes, school uniform |
+| `characters/sana/` | original design: round face, auburn side ponytail, amber eyes, teal hoodie, trousers, sneakers |
+| `characters/bilal/` | a man, made from a filled form: short black hair, t-shirt, sneakers |
+| `characters/nani/` | an old woman, from a form: white bun, glasses, face lines, bent back, cardigan |
+| `characters/nana/` | an old man, from a form: grey hair combed back, beard, kurta |
+
+The last three come from `examples/forms/`. Hairstyles, faces and outfits that any character can use are in `styles/`.
 
 ## Setup
 
@@ -30,6 +33,7 @@ There is no `npm install` step. Speech (`edge-tts`) needs internet and sends the
 | Preview studio (Zara only) | `python tools/serve.py`, then open http://localhost:8765/preview/ |
 | Check the character data | `node tools/check.mjs` |
 | New character from a description | fill a copy of `docs/character-form.md`, then `node tools/describe.mjs my-character.md` |
+| One character in other outfits and hairstyles | `node tools/variants.mjs sana own,casual own,bun` (no arguments: lists the names) |
 | New character from a picture | PowerShell: `powershell -ExecutionPolicy Bypass -File tools\build.ps1 <image> <id> "<Name>"`; sh: `sh tools/build.sh <image> <id> "<Name>"` |
 | Model sheets (SVG and PNG) | `npm run sheets` |
 | Lip-sync cues | `python lipsync/lipsync.py --out DIR --roman "..." --script "..." --lang ur` |
@@ -50,6 +54,7 @@ The picture Zara was fitted to has an unknown licence, so it is not in the GitHu
 | `engine/` | math, IK (`solveTwoBone`), spring physics (`bakeLag`), pose schema and composer, DrawList builders and validator, character data schema and checks, character, scene, autopilot |
 | `systems/` | body skeleton, head, eyes, mouth (visemes), effects, hair, clothing, hands (14 poses), expressions (20), gestures and actions |
 | `parts/` | how head, hair and shoes are drawn; the head and hair measurements are in `characters/<id>/head.json` |
+| `styles/` | shared hairstyles, face shapes and outfits, as data |
 | `characters/<id>/` | `spec.json`, `palette.json`, `head.json`, `style.json`, `landmarks.json`, `reference.json`, `model-sheet/` |
 | `adapters/svg/` | `toSvg` string renderer and keyed `DomRenderer` for the browser |
 | `lipsync/` | speech → phonemes → visemes → editable cue timeline |
@@ -80,8 +85,10 @@ Layer priority, highest first: constraints (schema clamps) > scripted keys and a
 
 - Lip-sync reads romanised text plus TTS word timings. It does not recognise phonemes from audio, and Urdu and Hindi spelling makes it an estimate. Rhubarb was not downloaded, because that needs your approval.
 - It is 2.5D: features are flat shapes placed on a 3D head frame. Extreme angles (above about 70°) show small occlusion errors, such as the ear through the hair.
-- The three characters share one outfit design and are all young women.
+- No children, curly or braided hair, scarf, dress, jacket, hat or prints; the form says so and makes nothing.
+- All characters share one skeleton and one hand design. The body was first tuned on the picture Zara was fitted to.
+- Sad and worried look alike when the face is small; see the sheet `expressions-large`.
 - The preview studio shows Zara only.
 - A video uses one character's data for everyone in it (`CHAR`); different characters together work in the scene API, not yet in `tools/render.mjs`.
-- Age, personality and voice in `spec.json` do not change the picture or the video yet.
+- Age shows as face lines from 40 and a bent back from about 55. Personality and voice in `spec.json` do not change the picture or the video yet.
 - Walk, run, sit and jump exist as actions but have not been checked in video.

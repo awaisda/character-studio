@@ -330,3 +330,14 @@ so tests, sheets and render report it. Scores before = after: Zara facereview 67
   the palette sheet lists only drawn colours; a long name no longer runs into the id.
 - Scores before = after: Zara facereview 67/74, bodyscore 46.1; Mira 46/74, 29.2; Sana 52/74, 29.8.
 - palette `shoes` stays the colour measured on the picture (newref, bodyscore use it); the drawn shoe is `shoe` / `shoeSole`.
+
+## Phase 1B: new Sana, men, old people, garments (2026-12-16)
+No reference picture and so no score for these; judged by picture, draw checks and fingerprints (Zara and Mira: 0 of their drawn cases changed).
+Before/after picture of Sana: output/dev/phase1b/sana-before-after.png (on disk only).
+- Hoodie: hood hangs as a bag behind the neck, two edges cross at the throat, bare throat in the opening (before: the hood's dark inside covered the neck and read as a closed collar), strings, pocket, sleeves 5 units slimmer at the shoulder.
+- Tied hair: outline is the traced union of slices along a centre line, so no spikes when it points at the camera; strands on the head run to the tie; skin nape between jaw, hairline and neck (before: a gap).
+- Open ears: no hair edge and no face edge down the cheek in side view; the neck ends under the collar from behind.
+- Sneakers: thick sole in its own colour, laces; trouser hem raised off the sole.
+- Eyes and mouth have per-character size. Rest mouth is a lip line, the large mouth rounds to an O; eyes drawn tall open 35% of the extra for surprise (before: a staring white ring).
+- Bad geometry found by the sheet check at narrow mouth shapes and the lowest face line; both fixed (eyes.js guards the chin tip).
+- Open: sad and worried are close at 32-48 px; smug reads by brow and mouth corner only. Phase 2.

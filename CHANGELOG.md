@@ -4,6 +4,10 @@
 - Character data has a schema and a check (`node tools/check.mjs`); wrong data stops with a message.
 - Breaking: head tables are in `characters/<id>/head.json`; `spec.hair.tables`, `spec.head.face`, `layers` and `proportions` are gone from `spec.json`.
 - New: a character from a filled form (`docs/character-form.md`, `tools/describe.mjs`); a character from a picture on Windows (`tools/build.ps1`).
+- New: a man's body, old age (face lines, glasses, bent back), beard and moustache; example characters Bilal, Nani Amma and Nana Jaan from forms.
+- New: nine hairstyles (tied, short, long), hoodie, t-shirt, kurta, sneakers; shared in `styles/`, shown with `tools/variants.mjs`.
+- Changed: Sana is a new, original design.
+- New: model sheet with the key expressions large and at video size.
 - Fixed: moving hair used another character's hair shape when several characters were loaded.
 - Fixed: sheets named garments and colours that were not drawn.
 

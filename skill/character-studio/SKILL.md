@@ -67,6 +67,9 @@ Hairstyle per character: `characters/<id>/head.json` tables crown, curtain, frin
 
 **From a description:** the user fills a copy of `docs/character-form.md` (Roman Urdu, with examples), then
 `node tools/describe.mjs form.md`. It refuses answers the rig cannot draw and lists the choices; pass those on honestly.
+**Other outfit or hairstyle on the same character:** `node tools/variants.mjs <id> own,casual own,bun` (no arguments lists the names).
+The looks are data in `styles/`; add one there instead of writing code, and add its label to the choices in the form.
+A man (`spec.body: "male"`), old age (face lines from 40, bent back from about 55), beard and glasses come from the form too.
 **Check after every data edit:** `node tools/check.mjs [id]` (`--sync` corrects the written hair and eye names). Formats, limits
 and what is not possible yet: `docs/character-data.md`.
 
@@ -84,8 +87,8 @@ tools take `CHAR=<id>` and read `characters/<id>/reference.json` (image, views, 
 
 **New picture -> character (start here):** `powershell -ExecutionPolicy Bypass -File tools\build.ps1 <image> <id> "<Name>" [from=zara]` on Windows or `sh tools/build.sh` with the same arguments (~4.5 min, same result): auto reference.json + palette (tools/newref.py: finds front/side/back figures, head centres, scale, colours), fits sliders, makes sheets, prints scores. Front-only pictures work (side/back skipped). Then look at the sheet and continue with the part-by-part loop (references/new-character.md 7b-7d).
 Status (2026-12-15, Zara): face 67/74 items, region IoU 80.3/84.6/82.6, body 46.1, 53 tests.
-Outfit: set `spec.outfit` = {"top":"vest|shirt|cardigan","bottom":"skirt|pants","skirtPattern":"plain|plaid","tie":true|false,"socks":"knee|ankle"} (all optional; missing = school uniform; colours from palette.json, plaid uses `skirtStripe`).
-Current limits (say so to the user, do not hide them): garments are these uniform-family pieces only (no dresses, jackets, hats, prints); `landmarks.json` is copied
+Outfit: set `spec.outfit` = {"top":"vest|shirt|cardigan|tshirt|hoodie|kurta","bottom":"skirt|pants","skirtPattern":"plain|plaid","tie":true|false,"socks":"knee|ankle","shoes":"loafers|sneakers"} (all optional; missing = school uniform; colours from palette.json, plaid uses `skirtStripe`).
+Current limits (say so to the user, do not hide them): only the garments above (no dresses, jackets, hats, prints), no children, no curly or braided hair; `landmarks.json` is copied
 as-is by newchar. Several characters in one scene work: sliders and hair tables are applied per character on every draw.
 
 ## House rules learned the hard way

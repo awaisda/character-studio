@@ -5,9 +5,11 @@
 |---|---|---|
 | spec.json | id (`<id>_001`), name, age, personality, `shape` sliders, face/hair/outfit descriptions, voice; schema in engine/schema.js | sliders: height 0.75-1.25, head 0.75-1.3, shoulders 0.8-1.25, weight 0.75-1.5, bust 0.3-1.8, waist 0.8-1.4, hips 0.8-1.4, thighs 0.8-1.5, arms 0.8-1.5 (SHAPE_KEYS in systems/body.js; keep tools/serve.py LIMITS in step) |
 | palette.json | every colour: skin, skinShadow, line, hair, hairShadow, hairHighlight, hairLine, iris*, lash, brow, mouth*, blush, vest*, shirt*, tie*, skirt*, socks*, shoes*, ... | sample from the reference (tools/samplecolors.mjs) |
-| head.json | shape tables face, crown, curtain, neck, fringe, side | loaded into `spec.head` by tools/character.mjs |
+| head.json | shape tables face, crown, curtain, neck, fringe, side; optional tails (tied hair), ears, features (eye, brow, mouth size) | loaded into `spec.head` by tools/character.mjs |
 | reference.json | `image` (repo-relative path), `views`: [name, pose, [x0, x1] px range of that figure on the sheet], `head`: unitsPerPx and crop centres | drives tools/bodyscore.mjs and fit.py |
 | style.json, landmarks.json | style flags, landmark points | |
+
+Shared looks for any character: `styles/hair.json`, `styles/faces.json`, `styles/outfits.json` (`loadCharacter(id, { outfit, hair })`, or env CHAR_OUTFIT, CHAR_HAIR).
 
 ## Engine (shared by all characters)
 | Path | Controls |
@@ -47,6 +49,9 @@
 | `node output/dev/facetest.mjs <dir>` | head grid: yaw, pitch, roll, expressions |
 | `node output/dev/motiontest.mjs <dir>` | every gesture/action at 6 times, front + 3/4, collisions.json (hands/arms vs body) |
 | `node tools/sheets.mjs` | model sheets |
+| `node tools/variants.mjs <id> [outfits] [hairstyles] [out.svg]` | one character in several looks |
+| `node output/dev/tailmotion.mjs <id> <dir>` | tied hair in motion: frames, strip, tip travel |
+| `node output/dev/lineup.mjs <out.svg> <id> ...` | characters side by side |
 | `python tools/shot.py in.svg out.png scale [x,y,w,h]` | PNG of an SVG (viewport 1280x720; read it to look) |
 | `python tools/score.py page.html` | runs window.run() in Chrome, prints JSON, saves `diff` fields as PNGs |
 | `npm test` | engine + character tests (23) |

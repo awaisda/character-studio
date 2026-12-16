@@ -6,7 +6,7 @@ A character is a folder of data, `characters/<id>/`. The engine code is the same
 |---|---|
 | `spec.json` | name, age, personality, what the face, hair and outfit are called, body sliders, voice |
 | `palette.json` | every colour, as `#RRGGBB` |
-| `head.json` | measured shape tables: `face`, `crown`, `curtain`, `neck`, `fringe`, `side` |
+| `head.json` | shape tables: `face`, `crown`, `curtain`, `neck`, `fringe`, `side`; optional `tails` (tied hair), `ears` (hair leaves them open), `features` (eye, brow and mouth size) |
 | `reference.json` | only for a character made from a picture: where the picture is and how it is cut up |
 | `style.json`, `landmarks.json` | style flags and landmark points |
 
@@ -41,13 +41,27 @@ Nothing is written when an answer is refused; the message lists every answer to 
 
 | Asked for | Today |
 |---|---|
-| a man, a child, an old person's body | no; only the young woman's body exists |
-| wavy, curly or tied hair; a parting or no fringe | no; straight hair with a side-swept fringe |
-| hair lengths other than shoulder and waist | no |
-| dress, kurta, jacket, hat, glasses, jewellery, prints | no; vest, shirt, cardigan, skirt, trousers, ribbon tie, socks |
-| another kind or colour of shoe | not asked; everyone wears dark brown loafers |
+| a child under 16 | no; the body has an adult's proportions |
+| curly or braided hair, a scarf or hijab | no; nine straight hairstyles, loose, tied or short |
+| dress, jacket, hat, jewellery, prints | no; vest, shirt, cardigan, t-shirt, hoodie, kurta, skirt, trousers, ribbon tie, socks |
+| shoes other than loafers and sneakers | no; their colour is free |
 
-Age, personality and voice are saved but do not change the picture or the video yet.
+Personality and voice are saved but do not change the picture or the video yet.
+
+### Filled examples
+
+`examples/forms/bilal.md` (a man), `nani.md` (an old woman) and `nana.md` (an old man) made the characters with the same names.
+
+## Other outfits and hairstyles
+
+`styles/hair.json`, `styles/outfits.json` and `styles/faces.json` hold looks that any character can use. A new entry there needs
+no code: it becomes an answer in the form and a name for the commands below. Update the choices written in the form too.
+
+    node tools/variants.mjs                              lists the names
+    node tools/variants.mjs sana own,casual own,bun      one sheet: 2 outfits x 2 hairstyles
+
+For every sheet of one variant, set `CHAR_OUTFIT` and/or `CHAR_HAIR` and give `tools/sheets.mjs` an output folder. The character's own
+files do not change. Hairstyles in `styles/` are fitted to the faces in `styles/`; on Zara and Mira look at the picture first.
 
 ## Make a character from a picture
 

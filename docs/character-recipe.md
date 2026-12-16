@@ -8,6 +8,7 @@ data on top of it. So a new character should be mostly data, not new code.
   gestures, hair physics), tools/ (score, fit, shot, serve), tests.
 - Per character (data): characters/<id>/spec.json (names, shape sliders), palette.json (all colours), landmarks.json and
   head.json (tables face, crown, curtain, neck, fringe, side: measured rows `[y, halfWidth, frontZ, backZ, ridge]`).
+  Shared hairstyles, faces and outfits: styles/*.json.
   Format, limits and checks: docs/character-data.md; `node tools/check.mjs` after every edit.
 - The eyes and mouth follow the `face` table. The head review tools read
   characters/<CHAR>/reference.json (image, "head" unitsPerPx and front/side/back [x, y, yaw]), so run them per character:
