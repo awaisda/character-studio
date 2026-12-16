@@ -219,8 +219,8 @@ export function drawClothing(ctx) {
       P.path("hoodie.inner", smoothClosed([...arc(-449, 25, 1.05, 3.4), ...arc(-452, 0, 1.05, 1).reverse()], 0.5), { fill: pal.vestLine, z: zT + 0.021, parent: "body" });
       // the throat runs down into the opening, in front of the hood that hangs behind it
       const th = (u, y, f) => xy(ctx.toScreen(skel.U([u, y, f], 1)));
-      P.path("hoodie.throat", smoothClosed([th(-9.6, -466, 8), th(-10.2, -455, 14), th(-9, -443, 20), th(0, -433, 24), th(9, -443, 20), th(10.2, -455, 14), th(9.6, -466, 8)], 0.7), { fill: pal.skin, z: zT + 0.022, parent: "body" });
-      P.path("hoodie.throatShade", smoothClosed([th(-7.4, -470, 8), th(-7, -463, 10), th(0, -457, 14), th(7, -463, 10), th(7.4, -470, 8)], 0.5), { fill: pal.skinShadow, z: zT + 0.023, parent: "body" });
+      P.path("neck.throat", smoothClosed([th(-9.6, -466, 8), th(-10.2, -455, 14), th(-9, -443, 20), th(0, -433, 24), th(9, -443, 20), th(10.2, -455, 14), th(9.6, -466, 8)], 0.7), { fill: pal.skin, z: zT + 0.022, parent: "body" });
+      P.path("neck.throatShade", smoothClosed([th(-7.4, -470, 8), th(-7, -463, 10), th(0, -457, 14), th(7, -463, 10), th(7.4, -470, 8)], 0.5), { fill: pal.skinShadow, z: zT + 0.023, parent: "body" });
       for (const s of [1, -1]) {
         const c = [[-459, 2.0, 8], [-453, 1.45, 7], [-443, 0.95, 5.5], [-431, 0.42, 5], [-421, -0.06, 4.6]].map(([y, f, out]) => xy(surf(ctx, y, s * f, out)));
         P.path(`hoodie.edge${s > 0 ? "L" : "R"}`, tube(c, [3.2, 5, 5.8, 5.4, 3.2].map((r) => r * k)), { fill: s > 0 ? pal.vest : pal.vestShadow, stroke: pal.line, sw: 1.1 * k, z: zT + (s > 0 ? 0.055 : 0.05), parent: "body" });
