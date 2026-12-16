@@ -1,0 +1,60 @@
+{
+  "id": "minal_001",
+  "name": "Minal",
+  "version": 2,
+  "style": "style.json",
+  "palette": "palette.json",
+  "landmarks": "landmarks.json",
+  "age": 6,
+  "personality": [
+    "shararti",
+    "sawal karne wali"
+  ],
+  "face": {
+    "shape": "round, full cheeks, small chin",
+    "eyes": "big",
+    "eyeColour": "brown",
+    "nose": "small anime",
+    "blush": true,
+    "beard": "none",
+    "glasses": false,
+    "wrinkles": 0
+  },
+  "hair": {
+    "texture": "straight",
+    "colour": "black",
+    "length": "chin",
+    "fringe": "side-swept",
+    "tied": true
+  },
+  "outfit": {
+    "top": "frock",
+    "bottom": "none",
+    "over": "none",
+    "sleeves": "short",
+    "pattern": "plain",
+    "scarf": false,
+    "tie": false,
+    "socks": "knee",
+    "shoes": "loafers"
+  },
+  "shape": {
+    "height": 0.91,
+    "head": 1.41,
+    "shoulders": 1,
+    "weight": 1,
+    "bust": 0.75,
+    "waist": 1,
+    "hips": 1.02,
+    "thighs": 1.05,
+    "arms": 1.02,
+    "size": 0.68
+  },
+  "body": "female",
+  "figure": "child",
+  "voice": {
+    "tts": "ur-IN-GulNeural",
+    "rate": "+4%",
+    "tone": 1.3
+  }
+}

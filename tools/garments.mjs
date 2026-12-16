@@ -3,7 +3,15 @@
 const part = (it) => it.id.slice(it.id.indexOf(".") + 1);
 
 /** Drawn items (character.draw(...).items) + spec.outfit -> [{ name, colour, has(item) }], only garments that are drawn. */
-export function garments(items, outfit) {
+export function garments(items, outfit, figure) {
+  if (figure) return named(items, [
+    [{ tshirt: "T-shirt", shirt: "Shirt", kurta: "Kurta", frock: "Frock" }[outfit.top] + (outfit.pattern === "stripes" ? " (striped)" : outfit.pattern === "border" ? " (border)" : ""), outfit.over === "cardigan" ? /^top/ : /^(top|sleeve)/, "top"],
+    [{ waistcoat: "Waistcoat", cardigan: "Open cardigan" }[outfit.over], outfit.over === "cardigan" ? /^(over|sleeve)/ : /^over/, "over"],
+    ["Dupatta", /^scarf/, "scarfL"],
+    [{ pants: "Trousers", shalwar: "Shalwar", shorts: "Shorts" }[outfit.bottom], outfit.bottom === "shorts" ? /^(pants|short)/ : /^(pants|leg)/, outfit.bottom === "shorts" ? "shortL" : "legL"],
+    [outfit.socks === "knee" ? "Knee socks" : "Ankle socks", /^sock/, "sockL"],
+    [outfit.shoes === "sneakers" ? "Sneakers" : "Loafers", /^shoe/, "shoeL"],
+  ]);
   const o = Array.isArray(outfit) ? {} : outfit ?? {}, long = o.top === "cardigan", bare = o.top === "shirt", tee = o.top === "tshirt", whole = { hoodie: "Hoodie", kurta: "Kurta" }[o.top], pants = o.bottom === "pants";
   const all = [
     whole && [whole, /^(vest|hoodie|kurta|cloth|arm[LR]|sleeve|shirt\.collarBand)/, "vest.lit"],
@@ -14,11 +22,13 @@ export function garments(items, outfit) {
     [o.socks === "ankle" ? "Ankle socks" : "Knee socks", /^sock[LR]/, "sockL"],
     [o.shoes === "sneakers" ? "Sneakers" : "Loafers", /^shoe[LR]/, "shoeL"],
   ];
-  return all.filter(Boolean).flatMap(([name, re, id]) => {
+  return named(items, all.filter(Boolean));
+}
+/** Only the garments whose own item is drawn and which the rig can name. */
+const named = (items, all) => all.filter(([name]) => name).flatMap(([name, re, id]) => {
     const it = items.find((i) => i.kind === "path" && part(i) === id);
     return it ? [{ name, colour: it.fill, has: (i) => i.kind !== "path" || re.test(part(i)) }] : [];
   });
-}
 
 /** Camera that fits the drawn paths of `items` (drawn with { x: 0, y: 0, zoom: 1, cx: 0, cy: 0 }) into a w x h cell. */
 export function fitCamera(items, w, h, margin = 18) {

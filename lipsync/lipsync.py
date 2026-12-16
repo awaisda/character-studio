@@ -14,7 +14,7 @@ standardised, so cues are an estimate; the edit file exists to correct them by h
 
 usage: python lipsync/lipsync.py --out DIR --roman "..." --script "..." [--voice ur-PK-UzmaNeural] [--lang ur]
 """
-import argparse, array, asyncio, json, math, pathlib, re, subprocess, wave
+import argparse, array, asyncio, json, math, pathlib, re, subprocess, time, wave
 
 SR = 24000
 FRAME = 0.01
@@ -126,7 +126,7 @@ async def tts(text, voice, rate, mp3):
 
 
 def split_phrases(s):
-    return [p.strip() for p in re.split(r"(?<=[!?.۔])\s+", s.strip()) if p.strip()]
+    return [p.strip() for p in re.split(r"(?<=[!?؟.۔])\s+", s.strip()) if p.strip()]
 
 
 def build(out, roman, script, voice, lang, rate="+12%", gap=0.2, pad=0.04):
@@ -136,7 +136,11 @@ def build(out, roman, script, voice, lang, rate="+12%", gap=0.2, pad=0.04):
     full, words, t = array.array("h"), [], 0.0
     for k, (r, s) in enumerate(zip(rp, sp)):
         mp3, wav = out / "audio" / f"phrase{k}.mp3", out / "audio" / f"phrase{k}.wav"
-        bw = asyncio.run(tts(s, voice, rate, mp3))
+        for left in (3, 2, 1, 0):  # the free service sometimes drops a request before any audio
+            try: bw = asyncio.run(tts(s, voice, rate, mp3)); break
+            except Exception:
+                if not left: raise
+                time.sleep(4)
         to_wav(mp3, wav)
         samples = read_wav(wav)
         env = energy(samples); v, _ = voiced(env)

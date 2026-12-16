@@ -70,6 +70,14 @@ Hairstyle per character: `characters/<id>/head.json` tables crown, curtain, frin
 **Other outfit or hairstyle on the same character:** `node tools/variants.mjs <id> own,casual own,bun` (no arguments lists the names).
 The looks are data in `styles/`; add one there instead of writing code, and add its label to the choices in the form.
 A man (`spec.body: "male"`), old age (face lines from 40, bent back from about 55), beard and glasses come from the form too.
+**People of any age (2026-12-16, start here for new characters):** woman, man, old woman, old man, girl, boy come from the same form.
+1. Requirements: fill the form completely (age, build, face, hair, clothes, personality, voice). Filled examples: `examples/forms/{hania,daniyal,zubaida,rasheed,minal,zayan}.md`.
+2. `node tools/describe.mjs form.md <id>`; a missing part (garment, hairstyle, body) becomes a shared part in `styles/` or `systems/`, never code for one character.
+3. Sketch and design check: `node tools/contact.mjs output/<set> <ids...> && python tools/shot_batch.py output/<set> 1.5`, look at every side, the neck and collar in side view, hands, hair over and under.
+4. Scripts before eyes: `node --test tests/figures.test.mjs` (add the new id there) and `tools/readable.mjs` + `.py`; count only expressions that pass.
+5. At most 2 fix rounds per fault, then write the fault down for the user.
+**Conversation video:** write a scene like `examples/patang.scene.json` (stage, lines with roman and Urdu script of equal word count, face, gesture, shot, reactions), then `python tools/talk.py <scene> <outDir>` (about 20 to 30 min for 26 s on this laptop, run in the background). Voices come from each `spec.json`. Make people move: `opening`, `moves`, `react`, `ending` in the scene (walk, turn, come closer, act, nod, hop; `docs/character-data.md`, "Movement"), never a row of standing people. Before the long render run `python tools/talk.py <scene> <outDir> --audio-only`, then `node tools/motion.mjs <outDir>/talk.timeline.json`, and look at about 20 frames (`tools/render.mjs ... --only=t1,t2`).
+
 **Check after every data edit:** `node tools/check.mjs [id]` (`--sync` corrects the written hair and eye names). Formats, limits
 and what is not possible yet: `docs/character-data.md`.
 
@@ -88,7 +96,8 @@ tools take `CHAR=<id>` and read `characters/<id>/reference.json` (image, views, 
 **New picture -> character (start here):** `powershell -ExecutionPolicy Bypass -File tools\build.ps1 <image> <id> "<Name>" [from=zara]` on Windows or `sh tools/build.sh` with the same arguments (~4.5 min, same result): auto reference.json + palette (tools/newref.py: finds front/side/back figures, head centres, scale, colours), fits sliders, makes sheets, prints scores. Front-only pictures work (side/back skipped). Then look at the sheet and continue with the part-by-part loop (references/new-character.md 7b-7d).
 Status (2026-12-15, Zara): face 67/74 items, region IoU 80.3/84.6/82.6, body 46.1, 53 tests.
 Outfit: set `spec.outfit` = {"top":"vest|shirt|cardigan|tshirt|hoodie|kurta","bottom":"skirt|pants","skirtPattern":"plain|plaid","tie":true|false,"socks":"knee|ankle","shoes":"loafers|sneakers"} (all optional; missing = school uniform; colours from palette.json, plaid uses `skirtStripe`).
-Current limits (say so to the user, do not hide them): only the garments above (no dresses, jackets, hats, prints), no children, no curly or braided hair; `landmarks.json` is copied
+With `spec.figure` ("adult" | "child") the outfit is instead {"top":"tshirt|shirt|kurta|frock","over":"none|waistcoat|cardigan","bottom":"pants|shalwar|shorts|none","sleeves":"short|elbow|long","pattern":"plain|stripes|border","scarf":true|false,"socks","shoes"}.
+Current limits (say so to the user, do not hide them): only the garments above (no jackets, hats, prints, hijab), no age under 4 or 13 to 15, no curly or braided hair, four Urdu base voices; `landmarks.json` is copied
 as-is by newchar. Several characters in one scene work: sliders and hair tables are applied per character on every draw.
 
 ## House rules learned the hard way

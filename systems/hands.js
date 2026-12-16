@@ -1,6 +1,7 @@
 // Five-finger hands: 3D finger chains (3 joints each, opposable thumb) projected and depth-sorted.
 import { add, sub, mul, cross, norm, dot, mv, rotAxis, clamp, lerp, smooth, hull, thin, DEG } from "../engine/math.js";
 import { smoothClosed, smoothOpen } from "../engine/drawlist.js";
+import { FIG } from "./figure.js";
 
 // finger joint flex angles in degrees [mcp, pip, dip]; spread in degrees (negative = toward the thumb);
 // thumb { curl 0..1, opp 0..1, spread }; optional wrist [extension, radial deviation] in degrees
@@ -95,11 +96,11 @@ export function fingerChains(J) {
     const pts = [pos];
     // a lone straight finger (point) reads too long next to a closed fist: shorten it (continuous in the pose)
     const others = sums.filter((_, gi) => gi !== i).sort((a, b) => b - a);
-    const lone = 1 - 0.3 * (1 - smooth((sums[i] - 15) / 30)) * smooth((others[1] - 170) / 60);
+    const lone = 1 - (FIG.now ? 0.14 : 0.3) * (1 - smooth((sums[i] - 15) / 30)) * smooth((others[1] - 170) / 60);
     [mcp, pip, dip].forEach((ang, j) => {
       acc += ang * DEG;
       const dir = [d0[0] * Math.cos(acc), d0[1] * Math.cos(acc), Math.sin(acc)]; // curls toward the palm (+w)
-      pos = add(pos, mul(dir, F.len[j] * lone));
+      pos = add(pos, mul(dir, F.len[j] * lone * (FIG.now ? [0.92, 0.92, 0.95, 1.22][i] : 1))); // figures: a longer little finger, it was lost in the palm
       pts.push(pos);
     });
     out.push({ name: F.name, pts: pts.map(W), r: F.r, bend: [mcp, pip, dip] });
@@ -267,9 +268,16 @@ const cap2 = (a, b, ra, rb) => ({ ax: a[0], ay: a[1], ex: b[0] - a[0], ey: b[1] 
 function drawHand(ctx, side) {
   const { P, pal, k, skel, pose: p } = ctx;
   const B = handBasis(skel, p, side);
-  const toBody = ([u, v, w]) => add(B.origin, add(add(mul(B.T, u), mul(B.Y, v)), mul(B.Z, w)));
+  const hs = FIG.now?.hand ?? 1, toBody = ([u, v, w]) => add(B.origin, add(add(mul(B.T, u * hs), mul(B.Y, v * hs)), mul(B.Z, w * hs)));
   const scr = (q) => ctx.toScreen(toBody(q));
   const J = resolvePose(p[`hand.${side}.pose`], p[`hand.${side}.pose.from`], p[`hand.${side}.mix`]);
+  // figures: resting fingers stay a little apart, so all of them can be counted at video size
+  const fig = !!FIG.now, flat = fig ? clamp(1 - J.f.reduce((s, g) => s + g[1], 0) / 100) : 0;
+  if (fig) {
+    J.spread = J.spread.map((v, i) => v * (1 - 0.3 * (1 - flat)) + [-6, -1, 7.5, 21][i] * flat);
+    // a hand at rest: fingers close together, each a little more bent than the last, not a claw
+    if (p[`hand.${side}.pose`] === "relaxed" && !p[`hand.${side}.pose.from`]) J.f = [[10, 17, 9], [15, 21, 11], [20, 25, 13], [25, 29, 15]].map((f) => f.slice());
+  }
   const chains = fingerChains(J), W = wristFn(J);
   const cup = clamp(J.f.reduce((s, g) => s + g[0], 0) / (4 * 70));
   const wz = ctx.toScreen(B.origin)[2] + 0.8;
@@ -288,7 +296,7 @@ function drawHand(ctx, side) {
   }
   const polys = [hull(palm.map((q) => [q[0], q[1]])), hull(pad3.map((q) => scr(W(sc(q)))).map((q) => [q[0], q[1]]))];
   const sp = chains.map((ch) => ch.pts.map(scr));
-  const rads = chains.map((ch) => [1, 0.88, 0.76, 0.64].map((t) => ch.r * t * k));
+  const rads = chains.map((ch) => [1, 0.88, 0.76, 0.64].map((t) => ch.r * t * k * (fig ? hs * (1.32 - 0.26 * flat) : 1)));
   const caps = [];
   sp.forEach((s, i) => { for (let j = 0; j < 3; j++) caps.push(cap2(s[j], s[j + 1], rads[i][j], rads[i][j + 1])); });
   const loops = silhouette(polys, caps, 0.8 * k, 0.3 * 4 * k), path = (o = [0, 0]) => loops.map((L) => smoothClosed(L.map(([x, y]) => [x + o[0], y + o[1]]), 0.9)).join("");
@@ -299,14 +307,15 @@ function drawHand(ctx, side) {
   const sh = [-0.9 * k, -1.1 * k];
   const lit = path(sh);
   items.push(["palm", sil, { fill: pal.skinShadow }], ["skin", lit, { fill: pal.skin, clip: `${g}.clip` }]);
-  const line = (name, pts) => items.push([name, smoothOpen(pts, 1), { stroke: pal.skinLine, sw: 0.55 * k, opacity: 0.85, clip: `${g}.clip`, cap: "round" }]);
+  const line = (name, pts) => items.push([name, smoothOpen(pts, 1), { stroke: pal.skinLine, sw: (FIG.now ? 1.1 : 0.55) * k, opacity: FIG.now ? 1 : 0.85, clip: `${g}.clip`, cap: "round" }]);
   // finger gaps between neighbours in the same state; spread fingers lose theirs to the clip.
   // Folded neighbours (fist) get a short curved knuckle-fold line around the middle joint, no circles.
   const folded = chains.slice(0, 4).map((ch) => ch.bend[1] >= 50);
   for (let i = 0; i < 3; i++) {
     const a = sp[i], b = sp[i + 1];
     if (folded[i] !== folded[i + 1]) continue;
-    if (folded[i]) line(chains[i].name, [mid(mid(a[0], a[1], 0.55), mid(b[0], b[1], 0.55)), mid(a[1], b[1]), mid(mid(a[1], a[2], 0.45), mid(b[1], b[2], 0.45))]);
+    if (folded[i] && fig) line(chains[i].name, [mid(mid(a[0], a[1], 0.1), mid(b[0], b[1], 0.1)), mid(mid(a[0], a[1], 0.7), mid(b[0], b[1], 0.7)), mid(a[1], b[1]), mid(a[2], b[2])]);
+    else if (folded[i]) line(chains[i].name, [mid(mid(a[0], a[1], 0.55), mid(b[0], b[1], 0.55)), mid(a[1], b[1]), mid(mid(a[1], a[2], 0.45), mid(b[1], b[2], 0.45))]);
     else line(chains[i].name, [mid(mid(a[0], a[1], 0.45), mid(b[0], b[1], 0.45)), mid(a[1], b[1]), mid(a[2], b[2]), mid(mid(a[2], a[3], 0.8), mid(b[2], b[3], 0.8))]);
   }
   // thumb: a thumb lying in front of the hand shows its own edge (open line, no root cap: it grows out of the

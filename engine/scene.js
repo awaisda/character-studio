@@ -8,6 +8,8 @@ import { GESTURES, ACTIONS } from "../systems/gestures.js";
 import { planAutopilot, autopilotPose, idlePose } from "./autopilot.js";
 import { LOCK_PHYS, lockRoots, hairColliders } from "../systems/hair.js";
 import { DEFAULT_CAMERA } from "./character.js";
+import { createHuman, humanPose, plantFeet, bodyAt, ACTS } from "../systems/human.js";
+import { REST } from "../systems/body.js";
 
 export const PRIORITY = { constraints: 1, scripted: 2, dialogue: 3, expression: 4, gesture: 5, autopilot: 6, idle: 7 };
 const MOUTH_KEYS = Object.keys(VISEMES.X);
@@ -28,10 +30,15 @@ export function createScene({ duration = 10, fps = 24 } = {}) {
   const get = (id) => { const c = chars.get(id); if (!c) throw new Error(`no character "${id}"`); return c; };
   const dirty = () => { baked = false; };
 
+  const human = (id) => get(id).human || (() => { throw new Error(`"${id}" has no figure body: move, watch, act, nod and hop need spec.figure`); })();
+  const aim = (t) => (typeof t === "string" ? human(t) : t);
+
   const scene = {
     duration, fps,
     addCharacter(character, { base = {}, seed = 1, autopilot = {} } = {}) {
-      chars.set(character.id, { character, base, seed, keys: {}, look: {}, expr: [], cues: [], gestures: [], actions: [], blinks: [], plan: planAutopilot(seed, duration + 1, autopilot), phys: null });
+      let human = null;
+      if (character.spec.figure) { const q = character.setup(base); human = createHuman(character.spec, { base, seed, size: q.s, leg: REST.thigh + REST.shin, hipW: REST.hipW, headY: q.skel.head.center[1] * q.s }); }
+      chars.set(character.id, { human, character, base, seed, keys: {}, look: {}, expr: [], cues: [], lines: [], gestures: [], actions: [], blinks: [], plan: planAutopilot(seed, duration + 1, autopilot), phys: null });
       dirty(); return scene;
     },
     /** scripted keyframes for any pose key: [[t, value, ease?], ...] (priority 2, override) */
@@ -51,6 +58,11 @@ export function createScene({ duration = 10, fps = 24 } = {}) {
       for (const q of cues) if (!VISEMES[q.value]) throw new Error(`unknown viseme "${q.value}"`);
       get(id).cues = cues.map((q) => ({ start: q.start + offset, end: q.end + offset, value: q.value })).sort((a, b) => a.start - b.start); return scene;
     },
+    /** one more spoken line: between lines the face goes back to the expression instead of a resting mouth */
+    addLine(id, cues, offset = 0) {
+      for (const q of cues) if (!VISEMES[q.value]) throw new Error(`unknown viseme "${q.value}"`);
+      get(id).lines.push(cues.map((q) => ({ start: q.start + offset, end: q.end + offset, value: q.value }))); return scene;
+    },
     gesture(id, name, { at = 0, duration = 2, fade = 0.35, ...params } = {}) {
       if (!GESTURES[name]) throw new Error(`unknown gesture "${name}"`);
       get(id).gestures.push({ name, at, duration, fade, params }); return scene;
@@ -68,28 +80,41 @@ export function createScene({ duration = 10, fps = 24 } = {}) {
       add("head.yaw", yaw, at + 0.1, duration); add("head.pitch", pitch, at + 0.1, duration);
       dirty(); return scene;
     },
+    // ---- human movement (figures only, systems/human.js): data events, every time in seconds
+    /** walk to x (and depth y), end turned to yaw; without x a turn on the spot, with steps */
+    move(id, { at = 0, x, y, yaw, speed } = {}) { const h = human(id); h.moves.push({ at, x, y, yaw, speed }); h.path = null; dirty(); return scene; },
+    /** keep looking at a character (id) or a point { x, y }: eyes, then head, then chest; a blink goes with a large turn */
+    watch(id, { at = 0, target = null, yaw, pitch } = {}) { const h = human(id); h.watch.push({ at, yaw, pitch, target: aim(target) }); h.watch.sort((a, b) => a.at - b.at); const c = get(id), near = (l, d) => l.some((b) => Math.abs(b.at - at) < d); if (at > 0.2 && !near(c.blinks, 3.2) && !near(c.plan.blinks, 1.3)) c.blinks.push({ at: at - 0.02, type: "natural" }); dirty(); return scene; },
+    /** gesture with preparation, strokes on the beats, hold and release */
+    act(id, { name, at = 0, duration = 2, s = "R", beats, target = null } = {}) { if (!ACTS[name]) throw new Error(`unknown act "${name}"`); human(id).acts.push({ name, at, duration, s, beats, target: aim(target) }); dirty(); return scene; },
+    nod(id, { times, amp = 6, brow = 0, shake = 0 }) { human(id).nods.push({ times, amp, brow, shake }); dirty(); return scene; },
+    hop(id, { at, height = 26 }) { human(id).hops.push({ at, height }); dirty(); return scene; },
+    /** Where a figure stands at t: { x, y, yaw, act (0 = standing .. 1 = walking), headY }. */
+    placeAt(id, t) { const h = human(id), b = bodyAt(h, t); return { ...b, headY: b.y + h.headY }; },
     camera(keys) { for (const k of ["x", "y", "zoom"]) if (keys[k]) camKeys[k] = keys[k]; return scene; },
     cameraAt(t) { return { x: evalKeys(camKeys.x, t), y: evalKeys(camKeys.y, t), zoom: evalKeys(camKeys.zoom, t), cx: 640, cy: 360 }; },
 
     /** Layers active at t, highest priority first after sorting in compose(). */
     layersAt(id, t) {
       const c = get(id), L = [];
-      L.push({ priority: PRIORITY.idle, mode: "additive", weight: 1, pose: idlePose(t, c.seed), name: "idle" });
+      const hp = c.human && humanPose(c.human, t);
+      L.push({ priority: PRIORITY.idle, mode: "additive", weight: 1, pose: hp ? hp.idle : idlePose(t, c.seed), name: "idle" });
+      if (hp) L.push({ priority: PRIORITY.dialogue, mode: "additive", weight: 1, order: -1, pose: hp.act, name: "human" });
       L.push({ priority: PRIORITY.autopilot, mode: "additive", weight: 1, pose: autopilotPose(c.plan, t, c.seed, c.blinks), name: "autopilot" });
       c.gestures.forEach((g, i) => {
         const w = envelope(t, g.at, g.duration, g.fade);
         if (w > 0) L.push({ priority: PRIORITY.gesture, mode: "override", weight: smooth(w), order: i, pose: GESTURES[g.name]({ u: (t - g.at) / g.duration, t: t - g.at, ...g.params }), name: `gesture:${g.name}` });
       });
       if (c.expr.length) {
-        const fp = exprAt(c.expr, t), gaze = {}, face = {};
+        const fp = exprAt(c.expr, t, !!c.human), gaze = {}, face = {};
         for (const k in fp) (GAZE_KEYS.includes(k) ? gaze : face)[k] = fp[k];
         L.push({ priority: PRIORITY.expression, mode: "override", weight: 1, pose: face, name: "expression" });
         L.push({ priority: PRIORITY.expression, mode: "additive", weight: 1, pose: gaze, name: "expression-gaze" });
       }
-      if (c.cues.length) {
-        const first = c.cues[0].start, last = c.cues[c.cues.length - 1].end;
+      for (const cues of [c.cues, ...c.lines]) if (cues.length) {
+        const first = cues[0].start, last = cues[cues.length - 1].end;
         const w = clamp(Math.min((t - first + 0.06) / 0.06, (last + 0.06 - t) / 0.06));
-        if (w > 0) L.push({ priority: PRIORITY.dialogue, mode: "override", weight: w, pose: mouthAt(c.cues, t), name: "dialogue" });
+        if (w > 0) L.push({ priority: PRIORITY.dialogue, mode: "override", weight: w, pose: mouthAt(cues, t), name: "dialogue" });
       }
       const scripted = {};
       for (const k in c.keys) scripted[k] = typeof c.keys[k][0][1] === "string" ? c.keys[k].filter((q) => q[0] <= t).pop()?.[1] ?? c.keys[k][0][1] : evalKeys(c.keys[k], t);
@@ -106,8 +131,11 @@ export function createScene({ duration = 10, fps = 24 } = {}) {
     },
     poseAt(id, t) {
       const c = get(id);
+      if (chars.size > 1) c.character.setup({}); // gestures that touch the body read the arm length of the active character
       const pose = compose({ ...defaultPose(), ...c.base }, scene.layersAt(id, t));
       for (const k of FACE_KEYS) if (!(k in pose)) pose[k] = SCHEMA[k][0];
+      // an action (sit, jump, the old walk) moves the legs itself
+      if (c.human && !c.actions.some((a) => t >= a.at && (a.hold === true || t <= a.at + a.duration + (+a.hold || 0)))) plantFeet(pose, c.human, t);
       return pose;
     },
     /** Bake secondary motion (hair locks, jacket hem) for every character at 60 Hz. */
@@ -145,8 +173,8 @@ export function createScene({ duration = 10, fps = 24 } = {}) {
     drawAt(t) {
       if (!baked) scene.bake();
       const camera = scene.cameraAt(t), out = [];
-      for (const [id, c] of chars) out.push(c.character.draw(scene.poseAt(id, t), { camera, time: t, phys: scene.physAt(id, t) }));
-      return out;
+      for (const [id, c] of chars) out.push({ ...c.character.draw(scene.poseAt(id, t), { camera, time: t, phys: scene.physAt(id, t) }), near: c.human ? bodyAt(c.human, t).y : 0 });
+      return out.sort((a, b) => a.near - b.near); // who stands nearer to the viewer is drawn over the others
     },
     characters: () => [...chars.keys()],
   };
@@ -154,13 +182,13 @@ export function createScene({ duration = 10, fps = 24 } = {}) {
 }
 
 /** Expression track: each event blends from the state at its start time to its target. */
-export function exprAt(events, t) {
+export function exprAt(events, t, figure = false) {
   let from = expressionParams("neutral"), to = from, t0 = 0, d = 0.001;
   const mix = (a, b, u) => { const o = {}; for (const k in b) o[k] = lerp(a[k], b[k], u); return o; };
   for (const e of events) {
     if (e.at > t) break;
     from = mix(from, to, ease.inOut((e.at - t0) / d));
-    to = expressionParams(e.name, e.intensity); t0 = e.at; d = e.dur;
+    to = expressionParams(e.name, e.intensity, figure); t0 = e.at; d = e.dur;
   }
   return mix(from, to, ease.inOut((t - t0) / d));
 }
@@ -182,16 +210,18 @@ export function mouthAt(cues, t, h = 0.035) {
   return o;
 }
 
-/** Apply a JSON timeline (data, not code) to a scene. Events: expression, viseme-track, gesture, action, blink, look, key, camera. */
+/** Apply a JSON timeline (data, not code) to a scene. Events: expression, viseme-track, line, gesture, action, blink, look, key, and for figures move, watch, act, nod, hop. */
 export function applyTimeline(scene, tl, { cues = {} } = {}) {
   if (tl.camera) scene.camera(tl.camera);
   for (const ch of tl.characters || []) for (const e of ch.events || []) {
     const id = ch.id;
     if (e.type === "expression") scene.setExpression(id, e.name, e.intensity ?? 1, e.duration ?? 0.3, { at: e.at });
     else if (e.type === "visemeTrack") scene.setVisemeTrack(id, cues[e.cues] || [], e.at + (e.offset ?? 0));
+    else if (e.type === "line") scene.addLine(id, cues[e.cues] || [], e.at + (e.offset ?? 0));
     else if (e.type === "gesture") scene.gesture(id, e.name, e);
     else if (e.type === "action") scene.action(id, e.name, e);
     else if (e.type === "blink") scene.blink(id, { at: e.at, type: e.kind || "natural" });
+    else if (["move", "watch", "act", "nod", "hop"].includes(e.type)) scene[e.type](id, e);
     else if (e.type === "look") scene.lookAt(id, e);
     else if (e.type === "key") scene.key(id, e.key, e.keys);
     else throw new Error(`unknown timeline event type "${e.type}"`);

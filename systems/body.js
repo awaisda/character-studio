@@ -1,6 +1,7 @@
 // Skeleton: pelvis, spine, shoulders, two-bone IK arms and legs with joint limits, head transform.
 import { add, sub, mul, mv, mm, rotYXZ, norm } from "../engine/math.js";
 import { pushOutOfBody, BODY } from "./volumes.js";
+import { FIG, FIGURES } from "./figure.js";
 import { solveTwoBone } from "../engine/ik.js";
 
 // headOffset z -9: the neck axis sits 9 head units in front of the head centre (reference side view)
@@ -11,13 +12,23 @@ export const REST = {
 };
 // Body-shape multipliers (1 = authored Zara). applyShape() rewrites REST; clothing.js reads SHAPE for widths.
 // shortcut: one global shape for every character on the page; move into the character ctx when two differ.
-export const SHAPE_KEYS = { height: [1, 0.75, 1.25], head: [1, 0.75, 1.3], shoulders: [1, 0.8, 1.25], weight: [1, 0.75, 1.5], bust: [1, 0.3, 1.8], waist: [1, 0.8, 1.4], hips: [1, 0.8, 1.4], thighs: [1, 0.8, 1.5], arms: [1, 0.8, 1.5] };
+export const SHAPE_KEYS = { height: [1, 0.75, 1.25], head: [1, 0.75, 1.5], shoulders: [1, 0.8, 1.25], weight: [1, 0.75, 1.5], bust: [1, 0.3, 1.8], waist: [1, 0.8, 1.4], hips: [1, 0.8, 1.4], thighs: [1, 0.8, 1.5], arms: [1, 0.8, 1.5], size: [1, 0.5, 1.2] };
 export const SHAPE = Object.fromEntries(Object.entries(SHAPE_KEYS).map(([k, [d]]) => [k, d]));
 const BASE = { ...REST };
-export function applyShape(s = {}, body = "female") {
-  BODY.type = body;
+/** figure: spec.figure ("adult" | "child"), missing = the first rig body; wide = how far the hem stands off the hips (hands stay outside). */
+export function applyShape(s = {}, body = "female", figure = null, wide = 0, stoop = 0) {
+  BODY.type = body; FIG.now = figure && FIGURES[figure === "child" ? "child" : body]; FIG.wide = wide; FIG.stoop = FIG.now ? stoop : 0;
   for (const k in SHAPE_KEYS) { const [d, lo, hi] = SHAPE_KEYS[k]; SHAPE[k] = Math.min(hi, Math.max(lo, +(s[k] ?? d))); }
   const L = SHAPE.height;
+  Object.assign(REST, BASE);
+  if (FIG.now) {
+    Object.assign(REST, FIG.now.rest);
+    REST.thigh *= L; REST.shin *= L; REST.legExtra = REST.thigh + REST.shin - 290;
+    REST.pivotY += 10 * FIG.stoop; REST.shoulderY += 5 * FIG.stoop; // a bent back: the head sinks between rounded shoulders, seen from the front too
+    REST.headScale = BASE.headScale * SHAPE.head; REST.shoulderW *= (1 - 0.06 * FIG.stoop) * SHAPE.shoulders * (1 + (SHAPE.weight - 1) * 0.4);
+    REST.hipW *= 1 + (SHAPE.hips * SHAPE.weight - 1) * 0.7;
+    return SHAPE;
+  }
   REST.thigh = BASE.thigh * L; REST.shin = BASE.shin * L;
   REST.legExtra = BASE.legExtra + (BASE.thigh + BASE.shin) * (L - 1); // pelvis rises with the legs so feet stay on the ground
   REST.headScale = BASE.headScale * SHAPE.head;
@@ -48,12 +59,12 @@ export function skeleton(p) {
   j.waist = U([0, R.waistY, 0], 0.45);
   j.chest = U([0, R.chestY, 2], 0.85);
   j.neckBase = U([0, R.neckY - br * 0.6, 0]);
-  j.headPivot = U([0, R.pivotY - br * 0.6, 1]);
+  j.headPivot = U([0, R.pivotY - br * 0.6, 1 + 9 * (FIG.stoop || 0)]);
   for (const s of ["L", "R"]) {
     const m = s === "L" ? 1 : -1;
-    const sh = U([m * R.shoulderW, R.shoulderY - p[`shoulder.${s}`] - br * 1.3, 0]);
+    const sh = U([m * R.shoulderW, R.shoulderY - p[`shoulder.${s}`] - br * 1.3, 6 * (FIG.stoop || 0)]);
     // arm targets are authored for a 198-long arm (ARM0); scale them so poses keep the same bend at any arm length
-    const ak = (R.upperArm + R.foreArm) / ARM0;
+    const ak = ((R.upperArm + R.foreArm) / ARM0) * (FIG.now ? 0.975 : 1);
     let target = add(sh, mv(Mu, mul([p[`arm.${s}.x`], p[`arm.${s}.y`], p[`arm.${s}.z`]], ak)));
     // pole leans down so raised-forward arms keep the elbow low (no effect when the arm hangs: y is along the bone)
     const pole = mv(Mu, norm([m * p[`arm.${s}.elbowOut`], 0.7, -1]));

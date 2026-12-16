@@ -3,6 +3,7 @@ import { HEAD, FEATURES } from "../parts/head.js";
 import { clamp, lerp } from "../engine/math.js";
 import { smoothClosed, smoothOpen, mixedClosed, ribbon, ellipsePts } from "../engine/drawlist.js";
 import { surfaceFrame, headSpace } from "./frame.js";
+import { FIG } from "./figure.js";
 
 // Front of the measured face, head-local rows [y, half-width, front z, back z, centre ridge] (parts/head.js HEAD, y + 6).
 // shortcut: copied from parts/head.js (not exported there); re-copy if the head is re-measured
@@ -31,6 +32,8 @@ const N = 11; // samples along each lid
 // inner and outer corners, eye-local (u toward outer corner); measured on the reference: eye ~20.5 wide, centred at +-22
 // narrowed to ~17.8 so the dark iris fills most of the opening (reference: little white)
 // facereview 2026-12-14: opening x0.85 wide, lids x0.8 tall (eye_w 0.344 -> ref 0.264, eye_h 0.312 -> ref 0.226)
+// features.eye (figures): the whole eye drawn larger, the iris in the middle of the opening
+const EYE = () => FEATURES.eye ?? 1;
 const I = [-7.3, 1.0], O = [7.8, -0.8];
 // thin brownish lid line (reference has no black lash)
 const LID = "#3A2520";
@@ -67,15 +70,17 @@ export function drawEyes(ctx) {
   const { pose: p, P, pal, k } = ctx, hs = headSpace(ctx);
   for (const side of ["R", "L"]) {
     const m = side === "R" ? -1 : 1; // character's right eye sits at -x
-    const fr = surfaceFrame([m * (FEATURES.apart ?? 22), 8.4, 37.5], [m * 0.34, 0.05, 1], m);
-    const vis = hs.facing(fr.n);
+    const E = EYE(), at = [m * (FEATURES.apart ?? 22), 8.4, 37.5], flat = surfaceFrame(at, [m * 0.34, 0.05, 1], m), vis = hs.facing(flat.n);
+    // figures: in profile the near eye turns a little toward the camera, as a drawn profile eye does
+    const side90 = E > 1 || FEATURES.eye ? clamp((0.8 - hs.facing([0, 0, 1])) / 0.7) : 0, fr = side90 && vis > hs.facing([0, 0, 1]) ? surfaceFrame(at, [m * lerp(0.34, 0.85, side90), 0.05, 1], m) : flat;
     if (vis < 0.08) continue;
     const z = hs.toScreen(fr.pos)[2] + 1, op = clamp((vis - 0.08) / 0.2);
     // profile (near eye only): blend the wrapped face surface toward the eye's own plane, sunk back from the nose bridge,
     // so the eye reads as a narrow wedge instead of a wide band wrapping round the cheek to the hair
     // and squeezed 40% toward the outer corner: reference profile eye is a tall sliver set back from the nose (facereview w/h 0.5)
     const f0 = hs.facing([0, 0, 1]), w = vis > f0 ? clamp((0.8 - f0) / 0.5) : 0, z0 = faceAt(fr.pos[0], fr.pos[1]).z;
-    const map = w > 0 ? (pts) => pts.map(([u, v]) => { const q = fr.at(lerp(u, O[0], 0.4 * w), v), f = faceAt(q[0], q[1]), s = hs.toScreen([lerp(f.x, q[0], w), q[1], lerp(f.z, q[2] - fr.pos[2] + z0, w) - 0.4 - 3 * w]); return [s[0], s[1]]; }) : (pts) => onFace(hs, fr, pts, 0.4);
+    const wrap = w > 0 ? (pts) => pts.map(([u, v]) => { const q = fr.at(lerp(u, O[0], (FEATURES.eye ? 0.12 : 0.4) * w), v), f = faceAt(q[0], q[1]), s = hs.toScreen([lerp(f.x, q[0], w), q[1], lerp(f.z, q[2] - fr.pos[2] + z0, w) - 0.4 - 3 * w]); return [s[0], s[1]]; }) : (pts) => onFace(hs, fr, pts, 0.4);
+    const map = E === 1 ? wrap : (pts) => wrap(pts.map(([u, v]) => [u * E, v * E]));
     // cheek raise: a smile pushes the lower lid up (corrective shape)
     const cheek = clamp((p["mouth.smile.R"] + p["mouth.smile.L"]) / 2) * 0.5;
     const { upper, lower, q } = lidCurves(p[`eye.open.${side}`], p[`eye.lid.${side}`], clamp(p[`eye.lower.${side}`] + cheek), p[`eye.happy.${side}`], p["eye.blink"], clamp(p["gaze.y"], -1, 1));
@@ -89,7 +94,7 @@ export function drawEyes(ctx) {
       P.path(`${g}.lidShadow`, ribbon(map(shift(upper, 2.2)), upper.map(() => 2.4 * k)), { fill: pal.scleraShadow, z: z + 0.01, parent: "head", clip, opacity: 0.7 * op });
       // iris follows gaze but stays inside the eye opening (clip + clamp); big, tall, near the inner corner (reference)
       const isz = p["eye.iris"], big = FEATURES.iris ?? 1, sqz = 1 - 0.3 * p["eye.blink"], gx = clamp(p["gaze.x"] * m, -1, 1), gy = clamp(p["gaze.y"], -1, 1);
-      const icx = -1.2 + gx * 4.6, cy = 0.9 + gy * 3.2, rx = 6.9 * isz * big, ry = 8.2 * isz * big * sqz; // gaze mirrored through m
+      const icx = (FEATURES.eye ? -0.2 : -1.2) + gx * (FEATURES.eye ? 3.4 : 4.6), cy = 0.9 + gy * 3.2, rx = 6.9 * isz * big, ry = 8.2 * isz * big * sqz; // gaze mirrored through m
       P.path(`${g}.iris`, smoothClosed(map(ellipsePts(icx, cy, rx, ry, 20)), 1), { fill: `url(#${ctx.id}.irisGrad)`, stroke: pal.irisLine, sw: 0.35 * k, z: z + 0.02, parent: "head", clip, opacity: op });
       P.path(`${g}.irisTop`, smoothClosed(map(ellipsePts(icx, cy - 4.4 * isz, 5.8 * isz, 3.6 * isz, 14)), 1), { fill: pal.irisDark, z: z + 0.03, parent: "head", clip, opacity: 0.8 * op });
       P.path(`${g}.irisGlow`, smoothClosed(map(ellipsePts(icx, cy + 4.6 * isz, 4.4 * isz, 2.6 * isz, 14)), 1), { fill: pal.irisGlow, z: z + 0.04, parent: "head", clip, opacity: 0.4 * op });
@@ -131,6 +136,8 @@ const WRINKLES = [
   [[13, 20], [20, 23], [27.5, 20.5]], // under the eye
   [[9.5, 28], [13.5, 33], [15.5, 41]], // nose to mouth
 ];
+// loose flesh of an old face: the jowl, the line from the corner of the mouth, the hollow under the cheekbone
+const SAG = [[[27.5, 36], [25, 43], [19, 48.5]], [[12, 44], [13.4, 48], [13, 52]], [[30, 22], [26.5, 28], [25.5, 33]]];
 const FOREHEAD = [[-27, 15], [-33, 12]]; // [y, half length]
 function drawWrinkles(ctx, hs) {
   const { P, pal, k, wrinkles: w } = ctx, z = hs.toScreen([0, 0, 0])[2] + 0.31;
@@ -139,16 +146,17 @@ function drawWrinkles(ctx, hs) {
     if (vis > 0.2) P.path(id, ribbon(pts.map(([x, y]) => { const f = faceAt(x, y), s = hs.toScreen([f.x, y, f.z]); return [s[0], s[1]]; }), pts.map((_, i) => (i === 0 || i === pts.length - 1 ? 0.1 : sw) * k)), { fill: pal.skinLine, z, parent: "head", opacity: w * clamp((vis - 0.2) / 0.3) });
   };
   WRINKLES.forEach((pts, i) => { for (const m of [-1, 1]) line(`wrinkle${i}${m > 0 ? "L" : "R"}`, pts.map(([x, y]) => [m * x, y]), m * [1.2, 1.2, 0.5, 0.35][i], 0.5); });
+  if (FIG.now) SAG.forEach((pts, i) => { for (const m of [-1, 1]) line(`wrinkle.sag${i}${m > 0 ? "L" : "R"}`, pts.map(([x, y]) => [m * x, y]), m * [0.8, 0.4, 0.4][i], 0.55); });
   FOREHEAD.forEach(([y, h], i) => line(`wrinkle.forehead${i}`, [-1, -0.5, 0, 0.5, 1].map((u) => [u * h, y - 1.5 * (1 - u * u)]), 0, 0.55));
 }
 
 function drawGlasses(ctx, hs) {
   const { P, pal, k } = ctx, col = pal.glasses ?? "#3A3136", out = { parent: "head" };
   const put = (id, pts, closed, vis) => vis > 0.06 && P.path(id, closed ? smoothClosed(pts, 1) : smoothOpen(pts, 0.8), { stroke: col, sw: 1.9 * k, fill: "none", opacity: clamp((vis - 0.06) / 0.12), ...out, z: hs.toScreen([0, 8, 46])[2] + 3 });
-  const scr = (q) => { const s = hs.toScreen(q); return [s[0], s[1]]; }, x0 = FEATURES.apart ?? 22;
+  const scr = (q) => { const s = hs.toScreen(q); return [s[0], s[1]]; }, x0 = FEATURES.apart ?? 22, gE = FEATURES.eye ? 1.06 : 1;
   for (const m of [-1, 1]) {
     const fr = surfaceFrame([m * x0, 10, 43], [m * 0.22, 0, 1], m), vis = hs.facing(fr.n), id = m > 0 ? "L" : "R";
-    const rim = ellipsePts(0, 0, 13.8, 11.6, 18).map(([u, v]) => scr(fr.at(u, v)));
+    const rim = ellipsePts(0, 0, 13.8 * gE, 11.6 * gE, 18).map(([u, v]) => scr(fr.at(u, v)));
     if (vis > 0.06) P.path(`glasses${id}.lens`, smoothClosed(rim, 1), { fill: "#FFFFFF", opacity: 0.14, ...out, z: hs.toScreen([0, 8, 46])[2] + 2.9 });
     put(`glasses${id}`, rim, true, vis);
     // the arm runs back to the ear on the camera's side
@@ -162,7 +170,7 @@ function drawBrows(ctx, hs) {
   const { pose: p, P, pal, k } = ctx;
   for (const side of ["R", "L"]) {
     const m = side === "R" ? -1 : 1;
-    const fr = surfaceFrame([m * 20, -17.5, 40], [m * 0.3, -0.12, 1], m);
+    const fr = surfaceFrame([m * (FEATURES.eye ? (FEATURES.apart ?? 22) - 0.5 : 20), -17.5 - (EYE() - 1) * 9, 40], [m * 0.3, -0.12, 1], m);
     const vis = hs.facing(fr.n);
     if (vis < 0.1) continue;
     const g = 1.5 * (FEATURES.browMove ?? 1), r = g * p[`brow.raise.${side}`], inn = g * p[`brow.inner.${side}`], fu = g * p["brow.furrow"]; // ×1.5 so expressions differ visibly

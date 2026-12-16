@@ -1,9 +1,10 @@
 // Head: places the designed head part (face shape, hair, nose) in the rig; neck capsule and the jaw's shadow on it.
-import { hull, clamp, mv, norm, add } from "../engine/math.js";
+import { hull, clamp, lerp, mv, norm, add } from "../engine/math.js";
 import { headParts, mapPath, hairChains } from "../parts/head.js";
-import { smoothClosed, capsule, LINE } from "../engine/drawlist.js";
+import { smoothClosed, smoothOpen, capsule, LINE } from "../engine/drawlist.js";
 import { headSpace } from "./frame.js";
 import { BODY } from "./volumes.js";
+import { FIG } from "./figure.js";
 
 const NECK_W = () => (BODY.type === "male" ? 1.32 : 1);
 
@@ -18,7 +19,7 @@ export function drawHead(ctx) {
   // baked hair physics: body-local offsets -> head-local (part) units through the inverse head matrix (Hm is rotation * S)
   const ph = ctx.phys?.hair, offsets = ph && {}, toHead = (v) => mv([Hm[0], Hm[3], Hm[6], Hm[1], Hm[4], Hm[7], Hm[2], Hm[5], Hm[8]], v).map((x) => x / (S * S));
   if (ph) for (const [n, pts] of Object.entries(hairChains())) offsets[n] = pts.map((_, j) => toHead(ph(`${n}.${j}`)));
-  const D = 180 / Math.PI, items = headParts(yaw * D, pal, { pitch: pitch * D, rig: true, offsets, beard: ctx.beard });
+  const D = 180 / Math.PI, items = headParts(yaw * D, pal, { pitch: pitch * D, rig: true, offsets, beard: ctx.beard, fig: !!FIG.now });
   // part units -> screen: part origin is head-local (0, 6, 0) (eye line on the neck axis)
   const O = hs.toScreen([0, 6, 0]), cr = Math.cos(roll) * S * k, sr = Math.sin(roll) * S * k;
   const scr = (d) => mapPath(d, (x, y) => [O[0] + x * cr - y * sr, O[1] + x * sr + y * cr]);
@@ -57,10 +58,18 @@ const facesAway = (ctx) => mv(ctx.viewM, mv(ctx.skel.Mu, [0, 0, 1]))[2] < -0.05;
 export function drawNeck(ctx) {
   const { P, pal, k, skel } = ctx, hs = headSpace(ctx);
   const a = ctx.toScreen(skel.neckBase), b = ctx.toScreen(skel.headPivot);
-  const z = neckZ(ctx, hs); // slim: reference neck ~1/4 of the face width
-  P.path("neck", capsule([a[0], a[1]], [b[0], b[1]], 10.6 * NECK_W() * k, 9.8 * NECK_W() * k), { fill: pal.skin, stroke: pal.faceLine || pal.line, sw: 0.9 * k, z, parent: "body" });
+  const z = neckZ(ctx, hs) - (FIG.now ? 0.06 : 0); // figures: the neck stands inside the collar, the cloth lies over its base; slim: reference neck ~1/4 of the face width
+  if (FIG.now) {
+    // a neck with a soft waist that widens into the shoulders; only its two sides are lines
+    const [w1, w2, w3] = FIG.now.neck, dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, n = [-dy / l, dx / l], S = ctx.spec.shape?.weight ?? 1, fat = 1 + (S - 1) * 0.5;
+    const row = (u, w) => [a[0] + dx * u, a[1] + dy * u, w * k * fat], R = [row(1.25, w1), row(0.8, w1), row(0.35, w2), row(0, lerp(w2, w3, 0.35)), row(-0.3, w3)];
+    const L = R.map(([x, y, w]) => [x + n[0] * w, y + n[1] * w]), Q = R.map(([x, y, w]) => [x - n[0] * w, y - n[1] * w]);
+    P.path("neck", smoothClosed([...L, ...Q.slice().reverse()], 0.8), { fill: pal.skin, z, parent: "body" });
+    P.clip("neck.clip", smoothClosed([...L, ...Q.slice().reverse()], 0.8), "body");
+    for (const [id, q] of [["L", L], ["R", Q]]) P.path(`neck.side${id}`, smoothOpen(q, 0.9), { stroke: pal.faceLine || pal.line, sw: 1.1 * k, z: z + 0.02, parent: "body" });
+  } else P.path("neck", capsule([a[0], a[1]], [b[0], b[1]], 10.6 * NECK_W() * k, 9.8 * NECK_W() * k), { fill: pal.skin, stroke: pal.faceLine || pal.line, sw: 0.9 * k, z, parent: "body" });
   if (ctx.spec.head.ears && facesAway(ctx)) return;
   // shadow cast by the jaw onto the neck
   const jaw = [[-9, 54, 20], [0, 58, 27], [9, 54, 20], [8, 66, 16], [0, 70, 19], [-8, 66, 16]].map((p) => { const s = hs.toScreen(p); return [s[0], s[1]]; });
-  P.path("neck.shadow", smoothClosed(hull(jaw), 1), { fill: pal.skinShadow, z: z + 0.05, parent: "body" });
+  P.path("neck.shadow", smoothClosed(hull(jaw.map(([x, y]) => (FIG.now ? [b[0] + (x - b[0]) * 2.2, y] : [x, y]))), 1), { fill: pal.skinShadow, z: z + (FIG.now ? 0.01 : 0.05), parent: "body", clip: FIG.now ? "neck.clip" : undefined });
 }

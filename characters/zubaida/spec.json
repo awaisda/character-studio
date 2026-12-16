@@ -1,0 +1,62 @@
+{
+  "id": "zubaida_001",
+  "name": "Dadi Zubaida",
+  "version": 2,
+  "style": "style.json",
+  "palette": "palette.json",
+  "landmarks": "landmarks.json",
+  "age": 68,
+  "personality": [
+    "meherban",
+    "baaton ki shauqeen",
+    "zid ki pakki"
+  ],
+  "face": {
+    "shape": "round, full cheeks, small chin",
+    "eyes": "big",
+    "eyeColour": "hazel",
+    "nose": "small anime",
+    "blush": true,
+    "beard": "none",
+    "glasses": true,
+    "wrinkles": 1
+  },
+  "hair": {
+    "texture": "straight",
+    "colour": "white",
+    "length": "short",
+    "fringe": "side-swept",
+    "tied": true
+  },
+  "outfit": {
+    "top": "kurta",
+    "bottom": "shalwar",
+    "over": "cardigan",
+    "sleeves": "long",
+    "pattern": "plain",
+    "scarf": false,
+    "tie": false,
+    "socks": "ankle",
+    "shoes": "loafers"
+  },
+  "shape": {
+    "height": 0.902,
+    "head": 1.13,
+    "shoulders": 0.95,
+    "weight": 1.3,
+    "bust": 1,
+    "waist": 1.2,
+    "hips": 1.15,
+    "thighs": 1,
+    "arms": 1,
+    "size": 0.97
+  },
+  "body": "female",
+  "figure": "adult",
+  "stoop": 1,
+  "voice": {
+    "tts": "ur-IN-GulNeural",
+    "rate": "-8%",
+    "tone": 0.92
+  }
+}

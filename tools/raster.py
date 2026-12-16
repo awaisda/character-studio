@@ -3,10 +3,12 @@ usage: python tools/raster.py <svgDir> <pngDir>            all frames
        python tools/raster.py <svgDir> --contact out.png   one 3-column sheet of every SVG in the folder
 """
 import sys, pathlib, time
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, Error
 
 src = pathlib.Path(sys.argv[1]).resolve()
 files = sorted(src.glob("*.svg"))
+if "--shard" in sys.argv:  # "0/4": every 4th file, to run several at once
+    i, n = map(int, sys.argv[sys.argv.index("--shard") + 1].split("/")); files = files[i::n]
 with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome")
     if sys.argv[2] == "--contact":
@@ -24,7 +26,12 @@ with sync_playwright() as p:
         pg = b.new_page(viewport={"width": 1280, "height": 720})
         t0 = time.time()
         for i, f in enumerate(files):
-            pg.set_content(f"<body style='margin:0;overflow:hidden'>{f.read_text(encoding='utf8')}</body>")
-            pg.screenshot(path=str(dst / f"{f.stem}.png"))
+            for left in (2, 1, 0):  # Chrome sometimes cannot take a picture on a busy machine: a fresh page, then again
+                try:
+                    pg.set_content(f"<body style='margin:0;overflow:hidden'>{f.read_text(encoding='utf8')}</body>")
+                    pg.screenshot(path=str(dst / f"{f.stem}.png")); break
+                except Error:
+                    if not left: raise
+                    time.sleep(2); pg = b.new_page(viewport={"width": 1280, "height": 720})
         print(f"rasterized {len(files)} frames in {time.time() - t0:.1f}s")
     b.close()

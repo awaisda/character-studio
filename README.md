@@ -87,10 +87,13 @@ Layer priority, highest first: constraints (schema clamps) > scripted keys and a
 
 - Lip-sync reads romanised text plus TTS word timings. It does not recognise phonemes from audio, and Urdu and Hindi spelling makes it an estimate. Rhubarb was not downloaded, because that needs your approval.
 - It is 2.5D: features are flat shapes placed on a 3D head frame. Extreme angles (above about 70°) show small occlusion errors, such as the ear through the hair.
-- No children, curly or braided hair, scarf, dress, jacket, hat or prints; the form says so and makes nothing.
-- All characters share one skeleton and one hand design. The body was first tuned on the picture Zara was fitted to.
+- No age under 4 or from 13 to 15, curly or braided hair, hijab, jacket, hat or prints; the form says so and makes nothing.
+- Two sets of bodies. Characters with `spec.figure` (woman, man, child; t-shirt, shirt, kurta, frock, trousers, shalwar, shorts, waistcoat, open cardigan, dupatta) use the newer one. Vest, hoodie, skirt and tie are only on the older one, for adults.
+- All characters share one skeleton and one hand design; the new bodies change its proportions. The body was first tuned on the picture Zara was fitted to.
 - Sad and worried look alike when the face is small; see the sheet `expressions-large`.
 - The preview studio shows Zara only.
-- A video uses one character's data for everyone in it (`CHAR`); different characters together work in the scene API, not yet in `tools/render.mjs`.
-- Age shows as face lines from 40 and a bent back from about 55. Personality and voice in `spec.json` do not change the picture or the video yet.
+- Walking, turning and the living gestures (`move`, `watch`, `act`, `nod`, `hop`; docs/character-data.md) work for characters with `spec.figure` only.
+- A conversation (`python tools/talk.py examples/patang.scene.json <folder>`) has only four Urdu base voices; children and old people are the same voices moved in pitch.
+- From behind, past about 100 degrees, the cheek shows no beard.
+- Age shows as face lines from 40 and a bent back from about 55. Personality in `spec.json` does not change the picture or the video yet; the voice is used by `tools/talk.py`.
 - Walk, run, sit and jump exist as actions but have not been checked in video.

@@ -16,6 +16,7 @@ export const SPEC = object(["id", "name", "age", "personality", "face", "hair", 
   id: { type: "string", pattern: "^[a-z][a-z0-9_]*$" }, name: text, version: { type: "integer" },
   style: text, palette: text, landmarks: text,
   age: { type: "integer", minimum: 1, maximum: 110 },
+  figure: { type: "string", enum: ["adult", "child"] }, // the body drawn by systems/wardrobe.js; missing = the first rig body
   body: { type: "string", enum: ["female", "male"] }, stoop: { type: "number", minimum: 0, maximum: 1.5 }, // missing = female, upright
   personality: { type: "array", minItems: 1, items: text },
   face: object(["shape", "eyes", "eyeColour"], { shape: text, eyes: text, eyeColour: { type: "string", enum: Object.keys(EYE_COLOURS) }, nose: text, blush: { type: "boolean" },
@@ -28,13 +29,14 @@ export const SPEC = object(["id", "name", "age", "personality", "face", "hair", 
   outfit: {
     type: ["array", "object"], minItems: 1, items: text, additionalProperties: false,
     properties: {
-      top: { type: "string", enum: ["vest", "shirt", "cardigan", "tshirt", "hoodie", "kurta"] }, bottom: { type: "string", enum: ["skirt", "pants"] },
+      top: { type: "string", enum: ["vest", "shirt", "cardigan", "tshirt", "hoodie", "kurta", "frock"] }, bottom: { type: "string", enum: ["skirt", "pants", "shalwar", "shorts", "none"] },
+      over: { type: "string", enum: ["none", "waistcoat", "cardigan"] }, sleeves: { type: "string", enum: ["short", "elbow", "long"] }, pattern: { type: "string", enum: ["plain", "stripes", "border"] }, scarf: { type: "boolean" },
       skirtPattern: { type: "string", enum: ["plain", "plaid"] }, tie: { type: "boolean" }, socks: { type: "string", enum: ["knee", "ankle"] },
       shoes: { type: "string", enum: ["loafers", "sneakers"] },
     },
   },
   shape: object([], Object.fromEntries(Object.entries(SHAPE_KEYS).map(([k, [, minimum, maximum]]) => [k, { type: "number", minimum, maximum }]))),
-  voice: object(["tts"], { tts: { type: "string", pattern: "^[a-z]{2}-[A-Z]{2}-\\w+Neural$" }, rate: { type: "string", pattern: "^[+-]\\d+%$" }, pitch: { type: "string", pattern: "^[+-]\\d+Hz$" } }),
+  voice: object(["tts"], { tts: { type: "string", pattern: "^[a-z]{2}-[A-Z]{2}-\\w+Neural$" }, rate: { type: "string", pattern: "^[+-]\\d+%$" }, pitch: { type: "string", pattern: "^[+-]\\d+Hz$" }, tone: { type: "number", minimum: 0.8, maximum: 1.4 } }),
   head: { type: "object" }, // the loader puts head.json here; checked against HEAD_TABLES
 });
 
@@ -52,8 +54,10 @@ export const HEAD_TABLES = object(["face", "crown", "curtain", "neck", "fringe",
   fringe: rows(5, 0), // [root x, tip x, tip y, half-width, sway]
   side: { type: "array", items: object(["pts", "w"], { pts: rows(3), w: { type: "number", minimum: 0 } }) },
   // optional: tied hair (centre line from inside the crown to the tip, a half-width per point, band place 0..1 along it)
-  tails: { type: "array", minItems: 1, items: object(["pts", "w", "band"], { bun: { type: "boolean" }, pts: rows(3, 3), w: { type: "array", minItems: 3, items: { type: "number", minimum: 0 } }, band: { type: "number", minimum: 0, maximum: 1 } }) },
+  tails: { type: "array", minItems: 1, items: object(["pts", "w", "band"], { bun: { type: "boolean" }, coil: { type: "boolean" }, pts: rows(3, 3), w: { type: "array", minItems: 3, items: { type: "number", minimum: 0 } }, band: { type: "number", minimum: 0, maximum: 1 } }) },
+  tufts: { type: "array", items: { type: "array", minItems: 3, maxItems: 3, items: { type: ["array", "number"], minItems: 3, maxItems: 3, items: { type: "number" } } } }, // spikes: [root, direction, half-width]
+  bald: { type: "number", minimum: -60, maximum: 0 }, // the scalp is bare above this height
   ears: object(["y", "z", "h"], { y: { type: "number" }, z: { type: "number" }, h: { type: "number", minimum: 1 } }), // only where the hair leaves them free
   // sizes of eyes, brows and mouth, 1 = Zara's; apart = eye centre from the middle of the face
-  features: object([], { tall: scale, low: scale, iris: scale, lash: scale, brow: { type: "number", minimum: 0.5, maximum: 6 }, browMove: scale, mouth: scale, apart: { type: "number", minimum: 16, maximum: 28 } }),
+  features: object([], { eye: scale, nose: scale, mouthY: { type: "number", minimum: 24, maximum: 40 }, tall: scale, low: scale, iris: scale, lash: scale, brow: { type: "number", minimum: 0.5, maximum: 6 }, browMove: scale, mouth: { type: "number", minimum: 0.5, maximum: 3 }, apart: { type: "number", minimum: 16, maximum: 28 } }),
 });

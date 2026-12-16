@@ -7,7 +7,7 @@ import { EXPRESSION_NAMES, expressionParams } from "../systems/expressions.js";
 import { VISEMES, VISEME_NAMES } from "../systems/mouth.js";
 import { HAND_POSE_NAMES } from "../systems/hands.js";
 import { validateDrawList } from "../engine/drawlist.js";
-import { skeleton } from "../systems/body.js";
+import { skeleton, SHAPE } from "../systems/body.js";
 import { defaultPose } from "../engine/pose.js";
 import { handBasis } from "../systems/hands.js";
 import { loadCharacter } from "./character.mjs";
@@ -25,14 +25,14 @@ const inst = () => createCharacter(spec, pal, { id: `s${n++}` });
 const BG = "#F3F5F7";
 // head cameras follow this character's own height: making it applies its body sliders before the skeleton is read
 createCharacter(spec, pal);
-const HC = skeleton(defaultPose()).head.center[1], DY = HC + 561;
+const HC = skeleton(defaultPose()).head.center[1] * SHAPE.size, DY = HC + 561;
 const label = (x, y, t, size = 15) => `<text x="${x}" y="${y}" font-family="Segoe UI, Arial" font-size="${size}" fill="#3a3a44" text-anchor="middle">${t}</text>`;
 const NAME = spec.name.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 const title = (t) => `<text x="24" y="34" font-family="Segoe UI, Arial" font-size="22" font-weight="600" fill="#22222a">${t}</text><text x="1256" y="34" font-family="Segoe UI, Arial" font-size="13" fill="#6a6a78" text-anchor="end">${NAME} · ${spec.id} · rig-rendered</text>`;
 const errors = [];
 const draw = (pose, camera) => { const r = inst().draw(pose, { camera }); errors.push(...validateDrawList(r.items)); return r; };
 // the crops end at the chest: no legs, hands or ground, but the shirt and sleeves stay, or the shoulders look bare
-const BODY = ["hand", "leg", "sock", "shoe", "skirt", "pants", "groundShadow"];
+const BODY = ["hand", "leg", "sock", "shoe", "short", "skirt", "pants", "groundShadow"];
 const headOnly = (r) => ({ ...r, items: r.items.filter((it) => it.kind !== "path" || !BODY.some((b) => it.id.includes(b))) });
 const save = (name, layers, extra = "", opts = {}) => writeFileSync(`${out}/${name}.svg`, toSvg(layers, { background: BG, overlay: extra, ...opts }));
 
@@ -97,7 +97,7 @@ sheet("hair-construction", "I · Hair construction (independent layers)", grid(h
 
 // J: clothing construction — one cell per garment that is really worn, then all of them
 const unit = { x: 0, y: 0, zoom: 1, cx: 0, cy: 0 };
-const worn = garments(draw({}, unit).items, spec.outfit);
+const worn = garments(draw({}, unit).items, spec.outfit, spec.figure);
 /** One cell showing only the items `has` accepts, framed to fill it. */
 const wornCell = (has, pose, x, y, w, h, name) => {
   const pick = (cam) => { const r = draw(pose, cam); return { ...r, items: r.items.filter(has) }; };

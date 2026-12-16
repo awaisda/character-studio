@@ -5,7 +5,8 @@ Is file ki copy banayein (misaal: `my-character.md`), har **Jawab:** ke aage apn
     node tools/describe.mjs my-character.md
 
 Misaal wale alfaaz mein se chunein to kaam seedha chalega. Jo jawab engine abhi nahi bana sakta, us par tool saaf batata hai aur kuch nahi banata.
-Abhi yeh nahi ban sakta: 16 saal se chhota bacha, ghungrale baal, choti (gundhi hui), dupatta, hijab, dress, jacket, topi, zewar, kapde par print ya likhai.
+Abhi yeh nahi ban sakta: 4 saal se chhota bacha aur 13 se 15 saal ki umar, ghungrale baal, gundhi hui choti, hijab, jacket, topi, zewar, kapde par print ya likhai.
+Naya jism (aurat, mard, bacha) in kapdon ke saath hai: t-shirt / shirt / kurta / frock, aur neeche pants / shalwar / shorts. Vest, hoodie, cardigan, skirt aur tie abhi pehle wale jism par hain, sirf baron ke liye.
 Khaali jawab sirf wahan chalega jahan "khaali chhor sakte hain" likha hai.
 
 ## Naam
@@ -14,7 +15,7 @@ Misaal: Hina
 Jawab:
 
 ## Umar
-Chune: 16 se 110 tak number. 40 ke baad chehre par lakeerein aati hain, 55 ke baad kamar bhi thori jhukti hai. Baal khud safed nahi hote, rang neeche likhein.
+Chune: 4 se 12 (bacha) ya 16 se 110 tak number. 40 ke baad chehre par lakeerein aati hain, 55 ke baad kamar bhi thori jhukti hai. Baal khud safed nahi hote, rang neeche likhein.
 Misaal: 24
 Jawab:
 
@@ -34,7 +35,7 @@ Misaal: dubla
 Jawab:
 
 ## Chehra
-Chune: gol (bhare gaal) / lamba (patli thori) / chaura (bhari jabra)
+Chune: gol (bhare gaal) / lamba (patli thori) / chaura (bhari jabra) / baizvi (naram thori, sirf naye jism ke saath)
 Misaal: gol
 Jawab:
 
@@ -54,7 +55,7 @@ Misaal: gehre bhoore
 Jawab:
 
 ## Baalon ka style
-Chune: seedhe kandhe tak / seedhe kamar tak / side ponytail / oonchi ponytail / do ponytail / jura / chhote / chhote maang wale / chhote peeche kiye
+Chune: seedhe kandhe tak / seedhe kamar tak / side ponytail / oonchi ponytail / do ponytail / jura / chhote / chhote maang wale / chhote peeche kiye / lehriya lambe / neecha jura / do choti / khade baal / upar uthe hue / ganja, kinaron par baal
 Misaal: oonchi ponytail
 Jawab:
 
@@ -69,7 +70,7 @@ Misaal: haan
 Jawab:
 
 ## Oopar ka kapda
-Chune: vest / shirt / cardigan / t-shirt / hoodie / kurta
+Chune: vest / shirt / cardigan / t-shirt / hoodie / kurta / frock
 Misaal: cardigan
 Jawab:
 
@@ -79,13 +80,43 @@ Misaal: maroon
 Jawab:
 
 ## Neeche ka kapda
-Chune: skirt / check skirt / pants
+Chune: skirt / check skirt / pants / shalwar / shorts / kuch nahi (sirf frock ke saath)
 Misaal: pants
 Jawab:
 
 ## Neeche ka rang
 Chune: oopar wali rang ki list, ya rang ka code
 Misaal: navy
+Jawab:
+
+## Aasteen
+Chune: chhoti / kohni tak / poori. Khaali chhor sakte hain. Sirf naye jism par.
+Misaal: poori
+Jawab:
+
+## Design
+Chune: saada / dhaariyan / border (kurte ka kinara). Khaali chhor sakte hain. Sirf naye jism par.
+Misaal: saada
+Jawab:
+
+## Design ka rang
+Chune: oopar wali rang ki list, ya rang ka code. Dhaariyan, border, collar aur button isi rang ke. Khaali chhor sakte hain.
+Misaal: safed
+Jawab:
+
+## Upar ki layer
+Chune: nahi / waistcoat / khula cardigan. Khaali chhor sakte hain. Sirf naye jism par.
+Misaal: nahi
+Jawab:
+
+## Dupatta
+Chune: nahi / haan. Khaali chhor sakte hain. Sirf naye jism par.
+Misaal: nahi
+Jawab:
+
+## Layer ka rang
+Chune: oopar wali rang ki list, ya rang ka code. Sirf tab zaroori jab layer ya dupatta ho.
+Misaal: maroon
 Jawab:
 
 ## Tie
@@ -96,6 +127,11 @@ Jawab:
 ## Mozay
 Chune: ghutne / takhne
 Misaal: takhne
+Jawab:
+
+## Mozon ka rang
+Chune: oopar wali rang ki list, ya rang ka code. Khaali chhor sakte hain.
+Misaal: safed
 Jawab:
 
 ## Jootay
@@ -114,6 +150,6 @@ Misaal: sharmili, mehnati, narm dil
 Jawab:
 
 ## Awaz
-Chune: aurat ki Urdu awaz / mard ki Urdu awaz / English awaz / edge-tts ka naam jaise ur-PK-UzmaNeural. Khaali chhor sakte hain. Abhi sirf likhi jati hai, video mein istemal nahi hoti.
+Chune: aurat ki Urdu awaz / mard ki Urdu awaz / buzurg aurat ki Urdu awaz / buzurg mard ki Urdu awaz / bachi ki Urdu awaz / bachay ki Urdu awaz / English awaz / edge-tts ka naam jaise ur-PK-UzmaNeural. Khaali chhor sakte hain. Guftagu wali video (tools/talk.py) yehi awaz leti hai.
 Misaal: aurat ki Urdu awaz
 Jawab:

@@ -7,7 +7,7 @@ import { TORSO0, SKIRT0, shapedVolumes } from "./volumes.js";
 import { shoeShape } from "../parts/shoe.js";
 
 
-function sectionPts(ctx, y, a, b, w, extra = 0, n = 24, bf = b) {
+export function sectionPts(ctx, y, a, b, w, extra = 0, n = 24, bf = b) {
   const { skel } = ctx, c = skel.U([0, y, 0], w), M = skel.rot(w), out = [];
   for (let i = 0; i < n; i++) {
     const f = (i / n) * Math.PI * 2, cf = Math.cos(f);
@@ -27,7 +27,7 @@ function stackOutline(ctx, levels, extra, flare = () => 0) {
   return L.concat(R.reverse());
 }
 // point on the torso surface at angle f (0 = front centre) and height y
-function surf(ctx, y, f, extra = 0, tbl = TORSO) {
+export function surf(ctx, y, f, extra = 0, tbl = TORSO) {
   let i = tbl.findIndex((l) => l[0] >= y);
   if (i <= 0) i = 1;
   const A = tbl[i - 1], B = tbl[i], u = clamp((y - A[0]) / (B[0] - A[0]));
@@ -335,12 +335,17 @@ function drawLeg(ctx, s) {
   // ribbed cuff: two thin rib lines under the flat top edge
   for (const t of [0.025, 0.06]) { const q = [lerp(s0[0], c1[0], t * 5), lerp(s0[1], c1[1], t * 5)]; P.path(`sock${s}.rib${t}`, polyline([side(q, w2 * k * W, 1), side(q, w2 * k * W, -1)]), { stroke: pal.socksShadow, sw: 0.8 * k, z: z + 0.013, parent: "body", opacity: 0.8 }); }
   }
+  drawShoe(ctx, s);
+}
+
+/** Shoe with sole, laces or strap; len = its length in body units. */
+export function drawShoe(ctx, s, SL = 80) {
+  const { P, pal, k, skel, pose: p } = ctx, o = ctx.outfit ?? {};
   // slim school loafer: section model in parts/shoe.js (profile + footprint), rotated with the foot (turn-out, pitch),
   // outline traced once; sole band, welt, saddle strap and collar opening are inner shapes on top
   const sneaker = o.shoes === "sneakers", SH = { shoes: pal.shoe ?? "#4A2E1F", sole: pal.shoeSole ?? "#2A1A12", welt: sneaker ? pal.line : "#8A6048", lit: sneaker ? "#FFFFFF" : "#7A5240", inside: "#1A100B" };
   const A = skel[`ankle${s}`], pitch = p[`foot.${s}.pitch`] * Math.PI / 180, m = s === "L" ? 1 : -1, R = rotY(m * (s === "L" ? 15 : 12));
   // shoe length ~1.1 head heights; the ankle is 12 above the ground
-  const SL = 80;
   const fp = (x, h, zz) => {
     x *= SL * m; zz *= SL; const y = 12 - h * SL, c = Math.cos(pitch), sn = Math.sin(pitch);
     return ctx.toScreen(add(A, mv(R, [x, y * c - zz * sn, y * sn + zz * c])));
@@ -357,7 +362,7 @@ function drawLeg(ctx, s) {
   const col = smoothClosed(S.collar, 0.8), aT = ctx.toScreen(add(A, [0, -8, 0])), dn = ctx.toScreen(add(A, [0, 10, 0]));
   P.path(`shoe${s}.collar`, col, { fill: SH.inside, z: zf + 0.015, parent: "body" });
   P.clip(`shoe${s}.collarClip`, col, "body");
-  P.path(`shoe${s}.sockIn`, capsule(xy(aT), xy(dn), 8.8 * k, 8.4 * k), { fill: o.bottom === "pants" ? pal.skirtShadow : pal.socks, z: zf + 0.016, parent: "body", clip: `shoe${s}.collarClip` });
+  P.path(`shoe${s}.sockIn`, capsule(xy(aT), xy(dn), 8.8 * k, 8.4 * k), { fill: ["pants", "shalwar"].includes(o.bottom) ? pal.skirtShadow : pal.socks, z: zf + 0.016, parent: "body", clip: `shoe${s}.collarClip` });
   // one outline over everything
   P.path(`shoe${s}.line`, outline, { stroke: pal.line, sw: 1.2 * k, z: zf + 0.02, parent: "body" });
 }

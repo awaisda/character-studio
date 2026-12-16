@@ -1,6 +1,7 @@
 // Body volumes shared by drawing (clothing.js) and the collision constraint (body.js skeleton).
 // Sections: [y, halfWidth, backDepth, spine weight, frontDepth] in rest (torso-local) coordinates.
 import { SHAPE } from "./body.js";
+import { FIG, figureTorso } from "./figure.js";
 
 /** Which torso is active ("female" | "male"); set with the sliders by applyShape (body.js). */
 export const BODY = { type: "female" };
@@ -19,6 +20,10 @@ const KURTA = [[-296, 3, 3], [-262, 5, 6], [-225, 6, 8], [-186, 7, 9]];
 
 /** Torso and skirt tables with the body-shape sliders applied. */
 export function shapedVolumes() {
+  if (FIG.now) {
+    const TORSO = figureTorso(SHAPE), [, a, b, , bf] = TORSO.at(-1), w = FIG.wide;
+    return { TORSO, SKIRT: [[-345, a * 0.8, b * 0.8, bf * 0.8], [-300, a + w * 0.4, b + w * 0.3, bf + w * 0.3], [-205, a + w, b + w * 0.8, bf + w * 0.8]] };
+  }
   const S = SHAPE, W = S.weight;
   const male = BODY.type === "male";
   const TORSO = (male ? TORSO_M : TORSO0).map(([y, a, b, w, bf]) => {

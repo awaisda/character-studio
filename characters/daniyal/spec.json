@@ -1,0 +1,58 @@
+{
+  "id": "daniyal_001",
+  "name": "Daniyal",
+  "version": 2,
+  "style": "style.json",
+  "palette": "palette.json",
+  "landmarks": "landmarks.json",
+  "age": 33,
+  "personality": [
+    "pur sukoon",
+    "mazaqiya",
+    "zimmedar"
+  ],
+  "face": {
+    "shape": "wide jaw, broad chin",
+    "eyes": "medium",
+    "eyeColour": "dark brown",
+    "nose": "small anime",
+    "blush": false,
+    "beard": "full",
+    "glasses": false,
+    "wrinkles": 0
+  },
+  "hair": {
+    "texture": "straight",
+    "colour": "black",
+    "length": "short",
+    "fringe": "side-swept"
+  },
+  "outfit": {
+    "top": "shirt",
+    "bottom": "pants",
+    "over": "none",
+    "sleeves": "elbow",
+    "pattern": "plain",
+    "scarf": false,
+    "tie": false,
+    "socks": "ankle",
+    "shoes": "loafers"
+  },
+  "shape": {
+    "height": 1.06,
+    "head": 1.12,
+    "shoulders": 1,
+    "weight": 1.06,
+    "bust": 1,
+    "waist": 1,
+    "hips": 1,
+    "thighs": 1,
+    "arms": 1,
+    "size": 1
+  },
+  "body": "male",
+  "figure": "adult",
+  "voice": {
+    "tts": "ur-PK-AsadNeural"
+  }
+}

@@ -57,7 +57,7 @@ test("form: the example answers of docs/character-form.md make a valid character
   const spec = { ...z.spec, ...o.spec, shape: { ...z.spec.shape, ...o.shape }, head: { ...z.spec.head, ...o.head } }, palette = { ...z.palette, ...o.palette };
   assert.deepEqual(dataErrors(spec, palette), []);
   assert.throws(() => formToCharacter({ ...a, Jins: "robot", "Neeche ka rang": "#12" }), /Jins: "robot"[\s\S]*Neeche ka rang: "#12"/);
-  assert.throws(() => formToCharacter({ ...a, Umar: "9" }), /Umar: 9 saal ka bacha abhi nahi/);
+  assert.throws(() => formToCharacter({ ...a, Umar: "14" }), /Umar: 14 saal ka jism abhi nahi/);
   assert.throws(() => formToCharacter({ ...a, Daarhi: "daarhi" }), /Daarhi: sirf mard/);
   assert.throws(() => formToCharacter({ ...a, "Oopar ka kapda": "hoodie", Tie: "laal" }), /Tie: hoodie ke saath/);
 });

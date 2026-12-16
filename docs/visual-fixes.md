@@ -341,3 +341,27 @@ Before/after picture of Sana: output/dev/phase1b/sana-before-after.png (on disk 
 - Eyes and mouth have per-character size. Rest mouth is a lip line, the large mouth rounds to an O; eyes drawn tall open 35% of the extra for surprise (before: a staring white ring).
 - Bad geometry found by the sheet check at narrow mouth shapes and the lowest face line; both fixed (eyes.js guards the chin tip).
 - Open: sad and worried are close at 32-48 px; smug reads by brow and mouth corner only. Phase 2.
+
+## Six characters: new bodies (2026-12-16)
+No reference picture; judged by picture and by `tests/figures.test.mjs`. Old characters: Zara and Mira 0 of 202 drawn cases changed.
+- Bodies as smooth tables per woman, man, child: sloped shoulders, tapered limbs with calf and forearm, neck that widens into the shoulders (before: capsule neck, tube limbs, no child body).
+- Profile: eye turns a little to the camera, lips run back along the cheek, nose has a bridge and a wing (before: an empty profile).
+- Neck: base lay over the cloth in side view as a patch of skin; now under the cloth. The frock's sash goes round the whole visible side.
+- Smug mouth was a hook: the stronger closed-mouth curve is now only for even smiles and frowns. Mouth goes when the face has turned past ~97 degrees (before: it floated beside the face).
+- Trouser seat showed behind a long kurta in side view: the hips sit 6 units further forward under a kurta.
+- Stoop: positive `leanFwd` bends back, so the old back leaned the wrong way. Fixed for figures; Nani and Nana keep the old one.
+- Expressions counted only if they differ from every other counted one at 64 px on all six: neutral, happy, laughing, sad, angry, surprised, fearful, sleepy, smug. Not counted: crying, furious, confused, curious, embarrassed, shy, worried, determined, disgusted, suspicious, excited.
+- Hands: the little finger was lost in the palm in open poses (4 tips counted, now 5): longer, and straight fingers spread more.
+- Open: no beard on the cheek seen from behind. Thumbs up reads as a fist on Daniyal, Minal and Zayan, so no sheet or video uses it.
+
+## Human movement and looks of the six (2026-12-16)
+Judged by picture, `tests/human.test.mjs` and `tools/motion.mjs` (before -> after in the patang story). Old six characters: 43 poses each, 0 changed.
+- Gestures jumped up and froze, a hand hung at the belly: every gesture has a preparation, strokes on the beats, a drifting hold and a way back; shoulder and chest follow.
+- A hand stopped in one frame: its round path ended at the overshoot point, and a long way took as little time as a short one. The path has its own smooth clock; time grows with the way.
+- Blinks came 40-57 a minute when each look added one: a look blinks only when no other blink is near (now 23-29).
+- Elbow of a bent sleeve was a knot of lines: outline points inside the limb are dropped.
+- Feet skated or never moved: steps are planned on the ground, the standing foot stays, the pelvis follows the legs.
+- The camera cut, so people seemed to jump: one camera glides, heads of all in the frame stay in it. Kite, tail, leaves, plant and clouds move.
+- Faces are shaped by age; lips at rest and pressed (M B P) differ; sad, fearful and smug are stronger; beard grows from the jaw; quiff, spiky hair and the bun redrawn.
+- Open hand: thinner fingers that fan out, five tips on all six. Waist, knees, calves and folds; dupatta as a loop with two flowing ends; bent back visible from the front.
+- Open: a fist is still a plain round shape; from far the relaxed hand reads as a mitten.

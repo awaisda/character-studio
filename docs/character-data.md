@@ -41,12 +41,12 @@ Nothing is written when an answer is refused; the message lists every answer to 
 
 | Asked for | Today |
 |---|---|
-| a child under 16 | no; the body has an adult's proportions |
-| curly or braided hair, a scarf or hijab | no; nine straight hairstyles, loose, tied or short |
-| dress, jacket, hat, jewellery, prints | no; vest, shirt, cardigan, t-shirt, hoodie, kurta, skirt, trousers, ribbon tie, socks |
+| a child | 4 to 12 years, with t-shirt, shirt, kurta or frock; not under 4 or 13 to 15 |
+| curly or braided hair, hijab | no; fifteen hairstyles, loose, tied, short or bald on top; a dupatta on the shoulders is possible |
+| jacket, hat, jewellery, prints | no; frock, vest, shirt, cardigan, t-shirt, hoodie, kurta, waistcoat, dupatta, skirt, trousers, shalwar, shorts, ribbon tie, socks; stripes or a border as pattern |
 | shoes other than loafers and sneakers | no; their colour is free |
 
-Personality and voice are saved but do not change the picture or the video yet.
+Personality is saved but does not change the picture or the video yet. The voice is used by `tools/talk.py`.
 
 ### Filled examples
 
@@ -81,3 +81,17 @@ It took about four and a half minutes on the test laptop. The result copies colo
 stay those of the base character until you edit `head.json`.
 
 To try again, delete the new `characters/<id>/` folder yourself first: the tools never overwrite a character.
+
+## Movement
+For characters with `spec.figure` (`systems/human.js`). The age decides the manner: under 13 quick and bouncy, 60 and over slow and careful, others between. Standing, breathing, weight shift, small arm drift and blinking need no data. Events in a timeline:
+
+| Event | Fields | What happens |
+|---|---|---|
+| `move` | `x`, `y`, `yaw`, `speed` (all optional) | turns, walks there in steps on planted feet, turns to `yaw`. `y` is depth: larger = nearer to the viewer. Only `yaw` = a turn on the spot |
+| `watch` | `target` (character id or `{x, y}`) | eyes first, then the head, then the chest; keeps following a walking person |
+| `act` | `name`, `duration`, `s` (`L`/`R`), `beats` (seconds), `target` (for `show`) | explain, ask, invite, scold, scratch, show, cheer, clap, wave, heart, hip: preparation, strokes on the beats, living hold, way back |
+| `nod` | `times`, `amp`, `brow`, `shake` | the dip lands on each time |
+| `hop` | `height` | bend, jump, soft landing |
+
+`tools/talk.mjs` adds the rest to a conversation: gestures on the loud syllables of the voice (`beats` in `lines.json`), listeners who look up one after the other, glances aside, nods. In the scene file: `opening`, `lines[].moves`, `lines[].react`, `ending`.
+`node tools/motion.mjs <timeline.json>` measures still time, frozen hands, jolts, foot slide and blinks per character.

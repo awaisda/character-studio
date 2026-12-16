@@ -1,0 +1,3106 @@
+{
+ "title": "Patang kahan hai?",
+ "duration": 30.78,
+ "fps": 24,
+ "width": 1280,
+ "height": 720,
+ "backdrop": "courtyard",
+ "dialogue": [
+  {
+   "who": "zayan",
+   "at": 3.1,
+   "roman": "Meri patang kahan hai? Kisi ne dekhi?",
+   "script": "میری پتنگ کہاں ہے؟ کسی نے دیکھی؟"
+  },
+  {
+   "who": "hania",
+   "at": 5.6,
+   "roman": "Subah to chhat par thi. Theek se socho.",
+   "script": "صبح تو چھت پر تھی۔ ٹھیک سے سوچو۔"
+  },
+  {
+   "who": "rasheed",
+   "at": 8.35,
+   "roman": "Patang? Mujhe to apni ainak bhi nahi mil rahi.",
+   "script": "پتنگ؟ مجھے تو اپنی عینک بھی نہیں مل رہی۔"
+  },
+  {
+   "who": "zubaida",
+   "at": 11.97,
+   "roman": "Ainak aap ki jeb mein hai! Hamesha bhool jate hain.",
+   "script": "عینک آپ کی جیب میں ہے! ہمیشہ بھول جاتے ہیں۔"
+  },
+  {
+   "who": "daniyal",
+   "at": 15.81,
+   "roman": "Chalo, sab mil kar patang dhoondte hain.",
+   "script": "چلو، سب مل کر پتنگ ڈھونڈتے ہیں۔"
+  },
+  {
+   "who": "minal",
+   "at": 20.26,
+   "roman": "Wo dekho! Patang darakht par hai!",
+   "script": "وہ دیکھو! پتنگ درخت پر ہے!"
+  },
+  {
+   "who": "zayan",
+   "at": 22.74,
+   "roman": "Mil gayi! Minal, tum kamaal ho!",
+   "script": "مل گئی! منال، تم کمال ہو!"
+  },
+  {
+   "who": "rasheed",
+   "at": 25.1,
+   "roman": "Ab hum sab mil kar patang uraayen ge!",
+   "script": "اب ہم سب مل کر پتنگ اڑائیں گے!"
+  }
+ ],
+ "camera": {
+  "x": [
+   [
+    0,
+    20
+   ],
+   [
+    4.85,
+    20
+   ],
+   [
+    5.8,
+    136.5
+   ],
+   [
+    7.6,
+    136.5
+   ],
+   [
+    8.549999999999999,
+    -405
+   ],
+   [
+    11.22,
+    -405
+   ],
+   [
+    12.17,
+    -411.5
+   ],
+   [
+    15.06,
+    -411.5
+   ],
+   [
+    16.01,
+    328
+   ],
+   [
+    17.560000000000002,
+    328
+   ],
+   [
+    18.51,
+    20
+   ],
+   [
+    19.51,
+    20
+   ],
+   [
+    20.46,
+    395
+   ],
+   [
+    21.072000000000003,
+    395
+   ],
+   [
+    22.022000000000002,
+    20
+   ],
+   [
+    22.072000000000003,
+    20
+   ],
+   [
+    23.022000000000002,
+    267.85162326614034
+   ],
+   [
+    24.35,
+    267.85162326614034
+   ],
+   [
+    25.3,
+    20
+   ],
+   [
+    30.78,
+    20
+   ]
+  ],
+  "y": [
+   [
+    0,
+    -292
+   ],
+   [
+    4.85,
+    -292
+   ],
+   [
+    5.8,
+    -386.18001
+   ],
+   [
+    7.6,
+    -386.18001
+   ],
+   [
+    8.549999999999999,
+    -447.92892895120724
+   ],
+   [
+    11.22,
+    -447.92892895120724
+   ],
+   [
+    12.17,
+    -447.92892895120724
+   ],
+   [
+    15.06,
+    -447.92892895120724
+   ],
+   [
+    16.01,
+    -462.10971428571423
+   ],
+   [
+    17.560000000000002,
+    -462.10971428571423
+   ],
+   [
+    18.51,
+    -292
+   ],
+   [
+    19.51,
+    -292
+   ],
+   [
+    20.46,
+    -369.97267999999997
+   ],
+   [
+    21.072000000000003,
+    -369.97267999999997
+   ],
+   [
+    22.022000000000002,
+    -292
+   ],
+   [
+    22.072000000000003,
+    -292
+   ],
+   [
+    23.022000000000002,
+    -369.97267999999997
+   ],
+   [
+    24.35,
+    -369.97267999999997
+   ],
+   [
+    25.3,
+    -292
+   ],
+   [
+    30.78,
+    -292
+   ]
+  ],
+  "zoom": [
+   [
+    0,
+    0.95
+   ],
+   [
+    4.85,
+    0.9737499999999999
+   ],
+   [
+    5.8,
+    1.4952997122669531
+   ],
+   [
+    7.6,
+    1.5326822050736268
+   ],
+   [
+    8.549999999999999,
+    1.9
+   ],
+   [
+    11.22,
+    1.9474999999999998
+   ],
+   [
+    12.17,
+    1.9
+   ],
+   [
+    15.06,
+    1.9474999999999998
+   ],
+   [
+    16.01,
+    1.75
+   ],
+   [
+    17.560000000000002,
+    1.7937499999999997
+   ],
+   [
+    18.51,
+    0.95
+   ],
+   [
+    19.51,
+    0.9737499999999999
+   ],
+   [
+    20.46,
+    1.1470399423523214
+   ],
+   [
+    21.072000000000003,
+    1.1757159409111293
+   ],
+   [
+    22.022000000000002,
+    0.95
+   ],
+   [
+    22.072000000000003,
+    0.9737499999999999
+   ],
+   [
+    23.022000000000002,
+    1.1470399423523214
+   ],
+   [
+    24.35,
+    1.1757159409111293
+   ],
+   [
+    25.3,
+    0.95
+   ],
+   [
+    30.78,
+    0.9784999999999999
+   ]
+  ]
+ },
+ "cues": {
+  "line0": [
+   {
+    "start": 0,
+    "end": 0.0591,
+    "value": "X"
+   },
+   {
+    "start": 0.0591,
+    "end": 0.1491,
+    "value": "A",
+    "ph": "m"
+   },
+   {
+    "start": 0.1491,
+    "end": 0.2813,
+    "value": "C",
+    "ph": "e"
+   },
+   {
+    "start": 0.2813,
+    "end": 0.3313,
+    "value": "C",
+    "ph": "i"
+   },
+   {
+    "start": 0.3313,
+    "end": 0.4212,
+    "value": "A",
+    "ph": "p"
+   },
+   {
+    "start": 0.4212,
+    "end": 0.4712,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 0.4712,
+    "end": 0.5797,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 0.5797,
+    "end": 0.7039,
+    "value": "B",
+    "ph": "n"
+   },
+   {
+    "start": 0.7039,
+    "end": 0.8098,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 0.8098,
+    "end": 0.8749,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 0.8749,
+    "end": 0.9545,
+    "value": "B",
+    "ph": "n"
+   },
+   {
+    "start": 0.9545,
+    "end": 1.04,
+    "value": "C",
+    "ph": "ai"
+   },
+   {
+    "start": 1.04,
+    "end": 1.3508,
+    "value": "X"
+   },
+   {
+    "start": 1.3508,
+    "end": 1.5089,
+    "value": "C",
+    "ph": "i"
+   },
+   {
+    "start": 1.5089,
+    "end": 1.5791,
+    "value": "C",
+    "ph": "i"
+   },
+   {
+    "start": 1.5791,
+    "end": 1.7785,
+    "value": "C",
+    "ph": "e"
+   },
+   {
+    "start": 1.7785,
+    "end": 1.9218,
+    "value": "C",
+    "ph": "e"
+   },
+   {
+    "start": 1.9218,
+    "end": 2.01,
+    "value": "C",
+    "ph": "i"
+   },
+   {
+    "start": 2.01,
+    "end": 2.05,
+    "value": "X"
+   }
+  ],
+  "line1": [
+   {
+    "start": 0,
+    "end": 0.04,
+    "value": "X"
+   },
+   {
+    "start": 0.04,
+    "end": 0.1112,
+    "value": "B",
+    "ph": "s"
+   },
+   {
+    "start": 0.1112,
+    "end": 0.2062,
+    "value": "F",
+    "ph": "u"
+   },
+   {
+    "start": 0.2062,
+    "end": 0.2962,
+    "value": "A",
+    "ph": "b"
+   },
+   {
+    "start": 0.2962,
+    "end": 0.41,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 0.41,
+    "end": 0.4275,
+    "value": "X"
+   },
+   {
+    "start": 0.4275,
+    "end": 0.4804,
+    "value": "B",
+    "ph": "t"
+   },
+   {
+    "start": 0.4804,
+    "end": 0.565,
+    "value": "E",
+    "ph": "o"
+   },
+   {
+    "start": 0.565,
+    "end": 0.6715,
+    "value": "B",
+    "ph": "ch"
+   },
+   {
+    "start": 0.6715,
+    "end": 0.81,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 0.81,
+    "end": 0.8525,
+    "value": "X"
+   },
+   {
+    "start": 0.8525,
+    "end": 0.9289,
+    "value": "A",
+    "ph": "p"
+   },
+   {
+    "start": 0.9289,
+    "end": 0.9789,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 0.9789,
+    "end": 1.0785,
+    "value": "B",
+    "ph": "r"
+   },
+   {
+    "start": 1.0785,
+    "end": 1.16,
+    "value": "C",
+    "ph": "i"
+   },
+   {
+    "start": 1.16,
+    "end": 1.46,
+    "value": "X"
+   },
+   {
+    "start": 1.46,
+    "end": 1.5225,
+    "value": "B",
+    "ph": "th"
+   },
+   {
+    "start": 1.5225,
+    "end": 1.66,
+    "value": "C",
+    "ph": "ee"
+   },
+   {
+    "start": 1.66,
+    "end": 1.7946,
+    "value": "B",
+    "ph": "k"
+   },
+   {
+    "start": 1.7946,
+    "end": 1.91,
+    "value": "C",
+    "ph": "e"
+   },
+   {
+    "start": 1.91,
+    "end": 1.9773,
+    "value": "B",
+    "ph": "s"
+   },
+   {
+    "start": 1.9773,
+    "end": 2.085,
+    "value": "E",
+    "ph": "o"
+   },
+   {
+    "start": 2.085,
+    "end": 2.1523,
+    "value": "B",
+    "ph": "ch"
+   },
+   {
+    "start": 2.1523,
+    "end": 2.26,
+    "value": "E",
+    "ph": "o"
+   },
+   {
+    "start": 2.26,
+    "end": 2.3,
+    "value": "X"
+   }
+  ],
+  "line2": [
+   {
+    "start": 0,
+    "end": 0.04,
+    "value": "X"
+   },
+   {
+    "start": 0.04,
+    "end": 0.13,
+    "value": "A",
+    "ph": "p"
+   },
+   {
+    "start": 0.13,
+    "end": 0.2242,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 0.2242,
+    "end": 0.295,
+    "value": "B",
+    "ph": "t"
+   },
+   {
+    "start": 0.295,
+    "end": 0.4083,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 0.4083,
+    "end": 0.55,
+    "value": "B",
+    "ph": "n"
+   },
+   {
+    "start": 0.55,
+    "end": 0.8227,
+    "value": "X"
+   },
+   {
+    "start": 0.8227,
+    "end": 0.9127,
+    "value": "A",
+    "ph": "m"
+   },
+   {
+    "start": 0.9127,
+    "end": 1.045,
+    "value": "F",
+    "ph": "u"
+   },
+   {
+    "start": 1.045,
+    "end": 1.1277,
+    "value": "B",
+    "ph": "jh"
+   },
+   {
+    "start": 1.1277,
+    "end": 1.26,
+    "value": "C",
+    "ph": "e"
+   },
+   {
+    "start": 1.26,
+    "end": 1.2702,
+    "value": "X"
+   },
+   {
+    "start": 1.2702,
+    "end": 1.3208,
+    "value": "B",
+    "ph": "t"
+   },
+   {
+    "start": 1.3208,
+    "end": 1.4018,
+    "value": "E",
+    "ph": "o"
+   },
+   {
+    "start": 1.4018,
+    "end": 1.5018,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 1.5018,
+    "end": 1.5918,
+    "value": "A",
+    "ph": "p"
+   },
+   {
+    "start": 1.5918,
+    "end": 1.6649,
+    "value": "B",
+    "ph": "n"
+   },
+   {
+    "start": 1.6649,
+    "end": 1.9316,
+    "value": "C",
+    "ph": "i"
+   },
+   {
+    "start": 1.9316,
+    "end": 1.9997,
+    "value": "B",
+    "ph": "n"
+   },
+   {
+    "start": 1.9997,
+    "end": 2.1085,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 2.1085,
+    "end": 2.1585,
+    "value": "B",
+    "ph": "k"
+   },
+   {
+    "start": 2.1585,
+    "end": 2.2485,
+    "value": "A",
+    "ph": "bh"
+   },
+   {
+    "start": 2.2485,
+    "end": 2.3852,
+    "value": "C",
+    "ph": "i"
+   },
+   {
+    "start": 2.3852,
+    "end": 2.5095,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 2.5095,
+    "end": 2.5595,
+    "value": "C",
+    "ph": "i"
+   },
+   {
+    "start": 2.5595,
+    "end": 2.6495,
+    "value": "A",
+    "ph": "m"
+   },
+   {
+    "start": 2.6495,
+    "end": 2.7444,
+    "value": "C",
+    "ph": "i"
+   },
+   {
+    "start": 2.7444,
+    "end": 2.8053,
+    "value": "H",
+    "ph": "l"
+   },
+   {
+    "start": 2.8053,
+    "end": 2.8677,
+    "value": "B",
+    "ph": "r"
+   },
+   {
+    "start": 2.8677,
+    "end": 2.9676,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 2.9676,
+    "end": 3.0301,
+    "value": "B",
+    "ph": "h"
+   },
+   {
+    "start": 3.0301,
+    "end": 3.13,
+    "value": "C",
+    "ph": "i"
+   },
+   {
+    "start": 3.13,
+    "end": 3.17,
+    "value": "X"
+   }
+  ],
+  "line3": [
+   {
+    "start": 0,
+    "end": 0.04,
+    "value": "X"
+   },
+   {
+    "start": 0.04,
+    "end": 0.2303,
+    "value": "C",
+    "ph": "ai"
+   },
+   {
+    "start": 0.2303,
+    "end": 0.3254,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 0.3254,
+    "end": 0.57,
+    "value": "D",
+    "ph": "aa"
+   },
+   {
+    "start": 0.57,
+    "end": 0.66,
+    "value": "A",
+    "ph": "p"
+   },
+   {
+    "start": 0.66,
+    "end": 0.6709,
+    "value": "X"
+   },
+   {
+    "start": 0.6709,
+    "end": 0.7369,
+    "value": "B",
+    "ph": "k"
+   },
+   {
+    "start": 0.7369,
+    "end": 0.8425,
+    "value": "C",
+    "ph": "i"
+   },
+   {
+    "start": 0.8425,
+    "end": 0.9299,
+    "value": "B",
+    "ph": "j"
+   },
+   {
+    "start": 0.9299,
+    "end": 1.0698,
+    "value": "C",
+    "ph": "e"
+   },
+   {
+    "start": 1.0698,
+    "end": 1.1957,
+    "value": "A",
+    "ph": "b"
+   },
+   {
+    "start": 1.1957,
+    "end": 1.3189,
+    "value": "C",
+    "ph": "e"
+   },
+   {
+    "start": 1.3189,
+    "end": 1.4426,
+    "value": "B",
+    "ph": "n"
+   },
+   {
+    "start": 1.4426,
+    "end": 1.63,
+    "value": "C",
+    "ph": "ai"
+   },
+   {
+    "start": 1.63,
+    "end": 1.91,
+    "value": "X"
+   },
+   {
+    "start": 1.91,
+    "end": 1.9815,
+    "value": "B",
+    "ph": "h"
+   },
+   {
+    "start": 1.9815,
+    "end": 2.0775,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 2.0775,
+    "end": 2.1675,
+    "value": "A",
+    "ph": "m"
+   },
+   {
+    "start": 2.1675,
+    "end": 2.282,
+    "value": "C",
+    "ph": "e"
+   },
+   {
+    "start": 2.282,
+    "end": 2.3535,
+    "value": "B",
+    "ph": "sh"
+   },
+   {
+    "start": 2.3535,
+    "end": 2.4461,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 2.4461,
+    "end": 2.5361,
+    "value": "A",
+    "ph": "bh"
+   },
+   {
+    "start": 2.5361,
+    "end": 2.6859,
+    "value": "F",
+    "ph": "oo"
+   },
+   {
+    "start": 2.6859,
+    "end": 2.754,
+    "value": "H",
+    "ph": "l"
+   },
+   {
+    "start": 2.754,
+    "end": 2.8228,
+    "value": "B",
+    "ph": "j"
+   },
+   {
+    "start": 2.8228,
+    "end": 2.9328,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 2.9328,
+    "end": 3.0016,
+    "value": "B",
+    "ph": "t"
+   },
+   {
+    "start": 3.0016,
+    "end": 3.1116,
+    "value": "C",
+    "ph": "e"
+   },
+   {
+    "start": 3.1116,
+    "end": 3.35,
+    "value": "C",
+    "ph": "ai"
+   },
+   {
+    "start": 3.35,
+    "end": 3.39,
+    "value": "X"
+   }
+  ],
+  "line4": [
+   {
+    "start": 0,
+    "end": 0.04,
+    "value": "X"
+   },
+   {
+    "start": 0.04,
+    "end": 0.1131,
+    "value": "B",
+    "ph": "ch"
+   },
+   {
+    "start": 0.1131,
+    "end": 0.23,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 0.23,
+    "end": 0.3031,
+    "value": "H",
+    "ph": "l"
+   },
+   {
+    "start": 0.3031,
+    "end": 0.4721,
+    "value": "E",
+    "ph": "o"
+   },
+   {
+    "start": 0.4721,
+    "end": 0.5554,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 0.5554,
+    "end": 0.6693,
+    "value": "A",
+    "ph": "b"
+   },
+   {
+    "start": 0.6693,
+    "end": 0.7682,
+    "value": "C",
+    "ph": "i"
+   },
+   {
+    "start": 0.7682,
+    "end": 0.83,
+    "value": "H",
+    "ph": "l"
+   },
+   {
+    "start": 0.83,
+    "end": 0.845,
+    "value": "X"
+   },
+   {
+    "start": 0.845,
+    "end": 1.03,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 1.03,
+    "end": 1.045,
+    "value": "X"
+   },
+   {
+    "start": 1.045,
+    "end": 1.135,
+    "value": "A",
+    "ph": "p"
+   },
+   {
+    "start": 1.135,
+    "end": 1.2075,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 1.2075,
+    "end": 1.2797,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 1.2797,
+    "end": 1.4213,
+    "value": "B",
+    "ph": "n"
+   },
+   {
+    "start": 1.4213,
+    "end": 1.5341,
+    "value": "F",
+    "ph": "oo"
+   },
+   {
+    "start": 1.5341,
+    "end": 1.6879,
+    "value": "B",
+    "ph": "n"
+   },
+   {
+    "start": 1.6879,
+    "end": 1.8033,
+    "value": "C",
+    "ph": "e"
+   },
+   {
+    "start": 1.8033,
+    "end": 1.91,
+    "value": "C",
+    "ph": "ai"
+   },
+   {
+    "start": 1.91,
+    "end": 1.95,
+    "value": "X"
+   }
+  ],
+  "line5": [
+   {
+    "start": 0,
+    "end": 0.04,
+    "value": "X"
+   },
+   {
+    "start": 0.04,
+    "end": 0.1145,
+    "value": "F",
+    "ph": "w"
+   },
+   {
+    "start": 0.1145,
+    "end": 0.2336,
+    "value": "E",
+    "ph": "o"
+   },
+   {
+    "start": 0.2336,
+    "end": 0.2983,
+    "value": "B",
+    "ph": "d"
+   },
+   {
+    "start": 0.2983,
+    "end": 0.4018,
+    "value": "C",
+    "ph": "e"
+   },
+   {
+    "start": 0.4018,
+    "end": 0.4665,
+    "value": "B",
+    "ph": "kh"
+   },
+   {
+    "start": 0.4665,
+    "end": 0.57,
+    "value": "E",
+    "ph": "o"
+   },
+   {
+    "start": 0.57,
+    "end": 0.808,
+    "value": "X"
+   },
+   {
+    "start": 0.808,
+    "end": 0.898,
+    "value": "A",
+    "ph": "p"
+   },
+   {
+    "start": 0.898,
+    "end": 1.0228,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 1.0228,
+    "end": 1.0995,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 1.0995,
+    "end": 1.2531,
+    "value": "B",
+    "ph": "n"
+   },
+   {
+    "start": 1.2531,
+    "end": 1.4028,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 1.4028,
+    "end": 1.4949,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 1.4949,
+    "end": 1.61,
+    "value": "B",
+    "ph": "kh"
+   },
+   {
+    "start": 1.61,
+    "end": 1.6383,
+    "value": "X"
+   },
+   {
+    "start": 1.6383,
+    "end": 1.6888,
+    "value": "A",
+    "ph": "p"
+   },
+   {
+    "start": 1.6888,
+    "end": 1.7388,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 1.7388,
+    "end": 1.8439,
+    "value": "B",
+    "ph": "r"
+   },
+   {
+    "start": 1.8439,
+    "end": 1.99,
+    "value": "C",
+    "ph": "ai"
+   },
+   {
+    "start": 1.99,
+    "end": 2.03,
+    "value": "X"
+   }
+  ],
+  "line6": [
+   {
+    "start": 0,
+    "end": 0.05,
+    "value": "X"
+   },
+   {
+    "start": 0.05,
+    "end": 0.14,
+    "value": "A",
+    "ph": "m"
+   },
+   {
+    "start": 0.14,
+    "end": 0.3209,
+    "value": "C",
+    "ph": "i"
+   },
+   {
+    "start": 0.3209,
+    "end": 0.4256,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 0.4256,
+    "end": 0.49,
+    "value": "C",
+    "ph": "i"
+   },
+   {
+    "start": 0.49,
+    "end": 0.7731,
+    "value": "X"
+   },
+   {
+    "start": 0.7731,
+    "end": 0.8631,
+    "value": "A",
+    "ph": "m"
+   },
+   {
+    "start": 0.8631,
+    "end": 0.9606,
+    "value": "C",
+    "ph": "i"
+   },
+   {
+    "start": 0.9606,
+    "end": 1.0216,
+    "value": "B",
+    "ph": "n"
+   },
+   {
+    "start": 1.0216,
+    "end": 1.1191,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 1.1191,
+    "end": 1.18,
+    "value": "H",
+    "ph": "l"
+   },
+   {
+    "start": 1.18,
+    "end": 1.1989,
+    "value": "X"
+   },
+   {
+    "start": 1.1989,
+    "end": 1.3132,
+    "value": "F",
+    "ph": "u"
+   },
+   {
+    "start": 1.3132,
+    "end": 1.4032,
+    "value": "A",
+    "ph": "m"
+   },
+   {
+    "start": 1.4032,
+    "end": 1.4786,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 1.4786,
+    "end": 1.5686,
+    "value": "A",
+    "ph": "m"
+   },
+   {
+    "start": 1.5686,
+    "end": 1.775,
+    "value": "D",
+    "ph": "aa"
+   },
+   {
+    "start": 1.775,
+    "end": 1.87,
+    "value": "E",
+    "ph": "o"
+   },
+   {
+    "start": 1.87,
+    "end": 1.91,
+    "value": "X"
+   }
+  ],
+  "line7": [
+   {
+    "start": 0,
+    "end": 0.04,
+    "value": "X"
+   },
+   {
+    "start": 0.04,
+    "end": 0.09,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 0.09,
+    "end": 0.18,
+    "value": "A",
+    "ph": "b"
+   },
+   {
+    "start": 0.18,
+    "end": 0.2688,
+    "value": "B",
+    "ph": "h"
+   },
+   {
+    "start": 0.2688,
+    "end": 0.4377,
+    "value": "F",
+    "ph": "u"
+   },
+   {
+    "start": 0.4377,
+    "end": 0.5433,
+    "value": "A",
+    "ph": "m"
+   },
+   {
+    "start": 0.5433,
+    "end": 0.6042,
+    "value": "B",
+    "ph": "s"
+   },
+   {
+    "start": 0.6042,
+    "end": 0.7017,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 0.7017,
+    "end": 0.8398,
+    "value": "A",
+    "ph": "b"
+   },
+   {
+    "start": 0.8398,
+    "end": 0.9632,
+    "value": "C",
+    "ph": "i"
+   },
+   {
+    "start": 0.9632,
+    "end": 1.0404,
+    "value": "H",
+    "ph": "l"
+   },
+   {
+    "start": 1.0404,
+    "end": 1.1014,
+    "value": "B",
+    "ph": "k"
+   },
+   {
+    "start": 1.1014,
+    "end": 1.199,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 1.199,
+    "end": 1.26,
+    "value": "B",
+    "ph": "r"
+   },
+   {
+    "start": 1.26,
+    "end": 1.2743,
+    "value": "X"
+   },
+   {
+    "start": 1.2743,
+    "end": 1.3643,
+    "value": "A",
+    "ph": "p"
+   },
+   {
+    "start": 1.3643,
+    "end": 1.4644,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 1.4644,
+    "end": 1.5489,
+    "value": "C",
+    "ph": "a"
+   },
+   {
+    "start": 1.5489,
+    "end": 1.6545,
+    "value": "B",
+    "ph": "n"
+   },
+   {
+    "start": 1.6545,
+    "end": 1.738,
+    "value": "F",
+    "ph": "u"
+   },
+   {
+    "start": 1.738,
+    "end": 1.9573,
+    "value": "D",
+    "ph": "aa"
+   },
+   {
+    "start": 1.9573,
+    "end": 2.0408,
+    "value": "C",
+    "ph": "e"
+   },
+   {
+    "start": 2.0408,
+    "end": 2.1495,
+    "value": "B",
+    "ph": "n"
+   },
+   {
+    "start": 2.1495,
+    "end": 2.24,
+    "value": "C",
+    "ph": "e"
+   },
+   {
+    "start": 2.24,
+    "end": 2.28,
+    "value": "X"
+   }
+  ]
+ },
+ "characters": [
+  {
+   "id": "rasheed",
+   "char": "rasheed",
+   "seed": 11,
+   "base": {
+    "root.x": -485,
+    "root.y": 0,
+    "body.yaw": 24
+   },
+   "events": [
+    {
+     "type": "expression",
+     "name": "neutral",
+     "intensity": 1,
+     "duration": 0.01,
+     "at": 0
+    },
+    {
+     "type": "key",
+     "key": "hair.wind",
+     "keys": [
+      [
+       0,
+       0.22
+      ],
+      [
+       30.78,
+       0.22
+      ]
+     ],
+     "at": 0
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 0.85
+    },
+    {
+     "type": "nod",
+     "at": 3.1,
+     "times": [
+      5.38
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 4.201
+    },
+    {
+     "type": "watch",
+     "target": "hania",
+     "at": 6.361
+    },
+    {
+     "type": "expression",
+     "name": "curious",
+     "intensity": 1,
+     "duration": 0.56,
+     "at": 7.433
+    },
+    {
+     "type": "watch",
+     "target": "zubaida",
+     "at": 7.725
+    },
+    {
+     "type": "act",
+     "name": "scratch",
+     "at": 7.933,
+     "duration": 4.21,
+     "s": "R",
+     "beats": [
+      8.62,
+      9.52,
+      10.03,
+      10.7
+     ]
+    },
+    {
+     "type": "expression",
+     "name": "sad",
+     "intensity": 0.7,
+     "duration": 0.56,
+     "at": 8.1
+    },
+    {
+     "type": "line",
+     "cues": "line2",
+     "at": 8.35
+    },
+    {
+     "type": "nod",
+     "at": 8.35,
+     "times": [
+      8.62,
+      10.03
+     ],
+     "amp": 6,
+     "brow": 0.35
+    },
+    {
+     "type": "watch",
+     "target": "hania",
+     "at": 9.935
+    },
+    {
+     "type": "watch",
+     "target": "zubaida",
+     "at": 10.685
+    },
+    {
+     "type": "watch",
+     "target": "zubaida",
+     "at": 12.273
+    },
+    {
+     "type": "expression",
+     "name": "surprised",
+     "intensity": 1,
+     "duration": 0.56,
+     "at": 13.689
+    },
+    {
+     "type": "act",
+     "name": "heart",
+     "at": 13.798,
+     "duration": 2.24,
+     "s": "L"
+    },
+    {
+     "type": "nod",
+     "at": 15.81,
+     "times": [
+      17.51
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "daniyal",
+     "at": 16.358
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 16.73
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 0.5,
+     "duration": 0.56,
+     "at": 17.248
+    },
+    {
+     "type": "move",
+     "x": -330,
+     "y": 20,
+     "yaw": 26,
+     "at": 17.46
+    },
+    {
+     "type": "watch",
+     "target": "daniyal",
+     "at": 17.727
+    },
+    {
+     "type": "watch",
+     "target": {
+      "x": 585,
+      "y": -520
+     },
+     "at": 22.165
+    },
+    {
+     "type": "expression",
+     "name": "surprised",
+     "intensity": 0.7,
+     "duration": 0.56,
+     "at": 22.384
+    },
+    {
+     "type": "nod",
+     "at": 22.74,
+     "times": [
+      24.47
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 23.435
+    },
+    {
+     "type": "watch",
+     "target": "minal",
+     "at": 23.781
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 1,
+     "duration": 0.56,
+     "at": 24.338
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 24.475
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 24.543
+    },
+    {
+     "type": "act",
+     "name": "invite",
+     "at": 24.683,
+     "duration": 3.32,
+     "s": "L",
+     "beats": [
+      25.17,
+      25.65,
+      26.24,
+      26.88
+     ]
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 1,
+     "duration": 0.56,
+     "at": 24.85
+    },
+    {
+     "type": "move",
+     "x": -240,
+     "y": 44,
+     "yaw": 26,
+     "at": 25
+    },
+    {
+     "type": "line",
+     "cues": "line7",
+     "at": 25.1
+    },
+    {
+     "type": "nod",
+     "at": 25.1,
+     "times": [
+      25.17,
+      26.24
+     ],
+     "amp": 6,
+     "brow": 0.35
+    }
+   ]
+  },
+  {
+   "id": "zubaida",
+   "char": "zubaida",
+   "seed": 18,
+   "base": {
+    "root.x": -325,
+    "root.y": 14,
+    "body.yaw": -18
+   },
+   "events": [
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 0.35,
+     "duration": 0.01,
+     "at": 0
+    },
+    {
+     "type": "key",
+     "key": "hair.wind",
+     "keys": [
+      [
+       0,
+       0.22
+      ],
+      [
+       30.78,
+       0.22
+      ]
+     ],
+     "at": 0
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 1.12
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 3.759
+    },
+    {
+     "type": "move",
+     "yaw": 26,
+     "at": 4.009
+    },
+    {
+     "type": "expression",
+     "name": "sad",
+     "intensity": 0.5,
+     "duration": 0.56,
+     "at": 4.711
+    },
+    {
+     "type": "watch",
+     "target": "hania",
+     "at": 6.097
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 6.978
+    },
+    {
+     "type": "watch",
+     "target": "hania",
+     "at": 7.736
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 8.66
+    },
+    {
+     "type": "move",
+     "yaw": -26,
+     "at": 8.91
+    },
+    {
+     "type": "expression",
+     "name": "smug",
+     "intensity": 1,
+     "duration": 0.56,
+     "at": 9.99
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 11.345
+    },
+    {
+     "type": "act",
+     "name": "scold",
+     "at": 11.553,
+     "duration": 4.43,
+     "s": "R",
+     "beats": [
+      12.17,
+      14.02,
+      14.6
+     ]
+    },
+    {
+     "type": "expression",
+     "name": "angry",
+     "intensity": 0.45,
+     "duration": 0.56,
+     "at": 11.72
+    },
+    {
+     "type": "move",
+     "x": -338,
+     "yaw": -30,
+     "at": 11.77
+    },
+    {
+     "type": "line",
+     "cues": "line3",
+     "at": 11.97
+    },
+    {
+     "type": "nod",
+     "at": 11.97,
+     "times": [
+      12.17,
+      14.6
+     ],
+     "amp": 6,
+     "brow": 0.35
+    },
+    {
+     "type": "watch",
+     "target": "daniyal",
+     "at": 13.665
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 14.415
+    },
+    {
+     "type": "nod",
+     "at": 15.81,
+     "times": [
+      17.75
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "daniyal",
+     "at": 16.561
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 16.8
+    },
+    {
+     "type": "move",
+     "yaw": 26,
+     "at": 16.811
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 0.5,
+     "duration": 0.56,
+     "at": 17.491
+    },
+    {
+     "type": "move",
+     "x": -185,
+     "y": 6,
+     "yaw": 22,
+     "at": 17.66
+    },
+    {
+     "type": "watch",
+     "target": "daniyal",
+     "at": 17.692
+    },
+    {
+     "type": "watch",
+     "target": {
+      "x": 585,
+      "y": -520
+     },
+     "at": 21.972
+    },
+    {
+     "type": "expression",
+     "name": "surprised",
+     "intensity": 0.8,
+     "duration": 0.56,
+     "at": 22.152
+    },
+    {
+     "type": "nod",
+     "at": 22.74,
+     "times": [
+      24.92
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 23.764
+    },
+    {
+     "type": "act",
+     "name": "clap",
+     "at": 24.624,
+     "duration": 2.24,
+     "s": "L"
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 1,
+     "duration": 0.56,
+     "at": 24.733
+    },
+    {
+     "type": "nod",
+     "at": 25.1,
+     "times": [
+      27.02
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 25.623
+    },
+    {
+     "type": "move",
+     "x": -95,
+     "y": 12,
+     "yaw": 24,
+     "at": 25.7
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 26.36
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 1,
+     "duration": 0.56,
+     "at": 26.639
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 27.123
+    },
+    {
+     "type": "nod",
+     "at": 27.83,
+     "times": [
+      28.23,
+      28.68
+     ],
+     "amp": 7
+    }
+   ]
+  },
+  {
+   "id": "minal",
+   "char": "minal",
+   "seed": 25,
+   "base": {
+    "root.x": -130,
+    "root.y": 30,
+    "body.yaw": 12
+   },
+   "events": [
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 0.3,
+     "duration": 0.01,
+     "at": 0
+    },
+    {
+     "type": "key",
+     "key": "hair.wind",
+     "keys": [
+      [
+       0,
+       0.22
+      ],
+      [
+       30.78,
+       0.22
+      ]
+     ],
+     "at": 0
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 1.11
+    },
+    {
+     "type": "move",
+     "yaw": 24,
+     "at": 1.5
+    },
+    {
+     "type": "nod",
+     "at": 3.1,
+     "times": [
+      4.69
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 3.542
+    },
+    {
+     "type": "watch",
+     "target": "hania",
+     "at": 4.08
+    },
+    {
+     "type": "expression",
+     "name": "curious",
+     "intensity": 0.7,
+     "duration": 0.31,
+     "at": 4.451
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 5.009
+    },
+    {
+     "type": "nod",
+     "at": 5.6,
+     "times": [
+      7.25
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "hania",
+     "at": 5.901
+    },
+    {
+     "type": "move",
+     "x": -62,
+     "y": 44,
+     "yaw": 26,
+     "at": 6.1
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 7.016
+    },
+    {
+     "type": "watch",
+     "target": "hania",
+     "at": 7.863
+    },
+    {
+     "type": "nod",
+     "at": 8.35,
+     "times": [
+      10.2
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 8.487
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 0.6,
+     "duration": 0.31,
+     "at": 9.782
+    },
+    {
+     "type": "watch",
+     "target": "zubaida",
+     "at": 10.24
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 11.06
+    },
+    {
+     "type": "watch",
+     "target": "zubaida",
+     "at": 12.697
+    },
+    {
+     "type": "move",
+     "yaw": -26,
+     "at": 12.947
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 13.936
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 1,
+     "duration": 0.31,
+     "at": 14.199
+    },
+    {
+     "type": "watch",
+     "target": "zubaida",
+     "at": 14.831
+    },
+    {
+     "type": "watch",
+     "target": "daniyal",
+     "at": 16.01
+    },
+    {
+     "type": "move",
+     "yaw": 26,
+     "at": 16.26
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 16.872
+    },
+    {
+     "type": "move",
+     "x": 335,
+     "y": 66,
+     "yaw": 34,
+     "at": 17.26
+    },
+    {
+     "type": "watch",
+     "target": "daniyal",
+     "at": 17.658
+    },
+    {
+     "type": "watch",
+     "target": {
+      "x": 585,
+      "y": -520
+     },
+     "at": 19.914
+    },
+    {
+     "type": "expression",
+     "name": "excited",
+     "intensity": 1,
+     "duration": 0.31,
+     "at": 20.01
+    },
+    {
+     "type": "act",
+     "name": "show",
+     "at": 20.029,
+     "duration": 3.03,
+     "s": "L",
+     "beats": [
+      20.39,
+      21.38,
+      21.95
+     ],
+     "target": {
+      "x": 585,
+      "y": -520
+     }
+    },
+    {
+     "type": "line",
+     "cues": "line5",
+     "at": 20.26
+    },
+    {
+     "type": "nod",
+     "at": 20.26,
+     "times": [
+      20.39,
+      21.95
+     ],
+     "amp": 6,
+     "brow": 0.35
+    },
+    {
+     "type": "hop",
+     "at": 20.41,
+     "height": 26
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 23.049
+    },
+    {
+     "type": "move",
+     "yaw": -26,
+     "at": 23.299
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 23.693
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 1,
+     "duration": 0.31,
+     "at": 23.875
+    },
+    {
+     "type": "act",
+     "name": "clap",
+     "at": 23.909,
+     "duration": 1.67,
+     "s": "R"
+    },
+    {
+     "type": "hop",
+     "at": 24.004,
+     "height": 22
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 24.426
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 25.425
+    },
+    {
+     "type": "expression",
+     "name": "laughing",
+     "intensity": 1,
+     "duration": 0.31,
+     "at": 26.402
+    },
+    {
+     "type": "hop",
+     "at": 26.565,
+     "height": 22
+    },
+    {
+     "type": "act",
+     "name": "cheer",
+     "at": 27.63,
+     "duration": 2.6,
+     "s": "R"
+    },
+    {
+     "type": "hop",
+     "at": 27.98,
+     "height": 24
+    },
+    {
+     "type": "hop",
+     "at": 28.68,
+     "height": 24
+    }
+   ]
+  },
+  {
+   "id": "zayan",
+   "char": "zayan",
+   "seed": 32,
+   "base": {
+    "root.x": -690,
+    "root.y": 62,
+    "body.yaw": 40
+   },
+   "events": [
+    {
+     "type": "expression",
+     "name": "worried",
+     "intensity": 1,
+     "duration": 0.01,
+     "at": 0
+    },
+    {
+     "type": "key",
+     "key": "hair.wind",
+     "keys": [
+      [
+       0,
+       0.22
+      ],
+      [
+       30.78,
+       0.22
+      ]
+     ],
+     "at": 0
+    },
+    {
+     "type": "move",
+     "x": 45,
+     "y": 50,
+     "yaw": 26,
+     "speed": 1.05,
+     "at": 0.1
+    },
+    {
+     "type": "watch",
+     "target": "hania",
+     "at": 2.754
+    },
+    {
+     "type": "expression",
+     "name": "sad",
+     "intensity": 1,
+     "duration": 0.31,
+     "at": 2.85
+    },
+    {
+     "type": "act",
+     "name": "ask",
+     "at": 2.869,
+     "duration": 2.63,
+     "s": "L",
+     "beats": [
+      3.22,
+      3.67,
+      4.65
+     ]
+    },
+    {
+     "type": "line",
+     "cues": "line0",
+     "at": 3.1
+    },
+    {
+     "type": "nod",
+     "at": 3.1,
+     "times": [
+      3.22,
+      4.65
+     ],
+     "amp": 6,
+     "brow": 0.35
+    },
+    {
+     "type": "nod",
+     "at": 5.6,
+     "times": [
+      7.11,
+      7.35
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "hania",
+     "at": 5.715
+    },
+    {
+     "type": "expression",
+     "name": "sad",
+     "intensity": 1,
+     "duration": 0.31,
+     "at": 6.658
+    },
+    {
+     "type": "nod",
+     "at": 8.35,
+     "times": [
+      10.43
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 8.833
+    },
+    {
+     "type": "move",
+     "yaw": -26,
+     "at": 9.083
+    },
+    {
+     "type": "watch",
+     "target": "zubaida",
+     "at": 12.537
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 14.009
+    },
+    {
+     "type": "watch",
+     "target": "zubaida",
+     "at": 14.738
+    },
+    {
+     "type": "watch",
+     "target": "daniyal",
+     "at": 16.001
+    },
+    {
+     "type": "move",
+     "yaw": 26,
+     "at": 16.251
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 0.4,
+     "duration": 0.31,
+     "at": 16.819
+    },
+    {
+     "type": "move",
+     "yaw": -34,
+     "at": 18.26
+    },
+    {
+     "type": "watch",
+     "target": {
+      "x": 585,
+      "y": -520
+     },
+     "at": 21.452
+    },
+    {
+     "type": "expression",
+     "name": "surprised",
+     "intensity": 1,
+     "duration": 0.31,
+     "at": 21.528
+    },
+    {
+     "type": "move",
+     "x": 205,
+     "y": 72,
+     "yaw": 28,
+     "speed": 1.35,
+     "at": 22.39
+    },
+    {
+     "type": "watch",
+     "target": "minal",
+     "at": 22.394
+    },
+    {
+     "type": "expression",
+     "name": "excited",
+     "intensity": 1,
+     "duration": 0.31,
+     "at": 22.49
+    },
+    {
+     "type": "act",
+     "name": "cheer",
+     "at": 22.509,
+     "duration": 2.49,
+     "s": "L",
+     "beats": [
+      22.85,
+      23.56,
+      24.04
+     ]
+    },
+    {
+     "type": "line",
+     "cues": "line6",
+     "at": 22.74
+    },
+    {
+     "type": "nod",
+     "at": 22.74,
+     "times": [
+      22.85,
+      23.56,
+      24.04
+     ],
+     "amp": 6,
+     "brow": 0.35
+    },
+    {
+     "type": "hop",
+     "at": 22.89,
+     "height": 26
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 25.373
+    },
+    {
+     "type": "move",
+     "yaw": -26,
+     "at": 25.623
+    },
+    {
+     "type": "expression",
+     "name": "laughing",
+     "intensity": 1,
+     "duration": 0.31,
+     "at": 26.34
+    },
+    {
+     "type": "watch",
+     "target": "zubaida",
+     "at": 26.611
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 27.319
+    },
+    {
+     "type": "act",
+     "name": "wave",
+     "at": 28.23,
+     "duration": 2.6,
+     "s": "R"
+    },
+    {
+     "type": "hop",
+     "at": 28.58,
+     "height": 24
+    },
+    {
+     "type": "hop",
+     "at": 29.28,
+     "height": 24
+    }
+   ]
+  },
+  {
+   "id": "hania",
+   "char": "hania",
+   "seed": 39,
+   "base": {
+    "root.x": 270,
+    "root.y": 0,
+    "body.yaw": 22
+   },
+   "events": [
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 0.4,
+     "duration": 0.01,
+     "at": 0
+    },
+    {
+     "type": "key",
+     "key": "hair.wind",
+     "keys": [
+      [
+       0,
+       0.22
+      ],
+      [
+       30.78,
+       0.22
+      ]
+     ],
+     "at": 0
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 1.48
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 3.305
+    },
+    {
+     "type": "move",
+     "x": 228,
+     "yaw": -24,
+     "at": 3.5
+    },
+    {
+     "type": "watch",
+     "target": "zubaida",
+     "at": 4.079
+    },
+    {
+     "type": "expression",
+     "name": "curious",
+     "intensity": 1,
+     "duration": 0.4,
+     "at": 4.166
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 5.051
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 5.15
+    },
+    {
+     "type": "act",
+     "name": "explain",
+     "at": 5.3,
+     "duration": 3.05,
+     "s": "R",
+     "beats": [
+      5.91,
+      6.51,
+      7.14
+     ]
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 0.3,
+     "duration": 0.4,
+     "at": 5.35
+    },
+    {
+     "type": "line",
+     "cues": "line1",
+     "at": 5.6
+    },
+    {
+     "type": "nod",
+     "at": 5.6,
+     "times": [
+      5.91,
+      7.14
+     ],
+     "amp": 6,
+     "brow": 0.35
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 8.917
+    },
+    {
+     "type": "watch",
+     "target": "zubaida",
+     "at": 10.175
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 11.072
+    },
+    {
+     "type": "watch",
+     "target": "zubaida",
+     "at": 12.207
+    },
+    {
+     "type": "expression",
+     "name": "laughing",
+     "intensity": 0.8,
+     "duration": 0.4,
+     "at": 13.611
+    },
+    {
+     "type": "nod",
+     "at": 15.81,
+     "times": [
+      17.25,
+      17.58
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "daniyal",
+     "at": 16.194
+    },
+    {
+     "type": "move",
+     "yaw": 26,
+     "at": 16.444
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 16.78
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 1,
+     "duration": 0.4,
+     "at": 17.051
+    },
+    {
+     "type": "watch",
+     "target": "daniyal",
+     "at": 17.465
+    },
+    {
+     "type": "move",
+     "x": 92,
+     "y": -4,
+     "yaw": -20,
+     "at": 17.86
+    },
+    {
+     "type": "watch",
+     "target": {
+      "x": 585,
+      "y": -520
+     },
+     "at": 21.888
+    },
+    {
+     "type": "act",
+     "name": "heart",
+     "at": 21.99,
+     "duration": 1.9,
+     "s": "R"
+    },
+    {
+     "type": "expression",
+     "name": "surprised",
+     "intensity": 1,
+     "duration": 0.4,
+     "at": 22.052
+    },
+    {
+     "type": "move",
+     "yaw": 26,
+     "at": 22.138
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 23.171
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 1,
+     "duration": 0.4,
+     "at": 24.021
+    },
+    {
+     "type": "watch",
+     "target": "minal",
+     "at": 24.032
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 24.758
+    },
+    {
+     "type": "nod",
+     "at": 25.1,
+     "times": [
+      27.02
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 25.667
+    },
+    {
+     "type": "move",
+     "yaw": -26,
+     "at": 25.917
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 26.547
+    },
+    {
+     "type": "expression",
+     "name": "laughing",
+     "intensity": 0.8,
+     "duration": 0.4,
+     "at": 26.692
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 27.404
+    },
+    {
+     "type": "act",
+     "name": "clap",
+     "at": 28.03,
+     "duration": 2.6,
+     "s": "R"
+    }
+   ]
+  },
+  {
+   "id": "daniyal",
+   "char": "daniyal",
+   "seed": 46,
+   "base": {
+    "root.x": 425,
+    "root.y": 12,
+    "body.yaw": -24
+   },
+   "events": [
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 0.3,
+     "duration": 0.01,
+     "at": 0
+    },
+    {
+     "type": "key",
+     "key": "hair.wind",
+     "keys": [
+      [
+       0,
+       0.22
+      ],
+      [
+       30.78,
+       0.22
+      ]
+     ],
+     "at": 0
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 1.75
+    },
+    {
+     "type": "nod",
+     "at": 3.1,
+     "times": [
+      4.58
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 3.536
+    },
+    {
+     "type": "watch",
+     "target": "hania",
+     "at": 4.098
+    },
+    {
+     "type": "expression",
+     "name": "curious",
+     "intensity": 0.6,
+     "duration": 0.4,
+     "at": 4.443
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 5.076
+    },
+    {
+     "type": "nod",
+     "at": 5.6,
+     "times": [
+      7.04
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "hania",
+     "at": 5.835
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 8.659
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 0.7,
+     "duration": 0.4,
+     "at": 9.989
+    },
+    {
+     "type": "watch",
+     "target": "zubaida",
+     "at": 10.455
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 11.267
+    },
+    {
+     "type": "nod",
+     "at": 11.97,
+     "times": [
+      14.29
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "zubaida",
+     "at": 12.443
+    },
+    {
+     "type": "expression",
+     "name": "laughing",
+     "intensity": 0.8,
+     "duration": 0.4,
+     "at": 13.893
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 15.36
+    },
+    {
+     "type": "act",
+     "name": "invite",
+     "at": 15.51,
+     "duration": 2.7,
+     "s": "R",
+     "beats": [
+      15.94,
+      16.52,
+      17.08,
+      17.53
+     ]
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 0.6,
+     "duration": 0.4,
+     "at": 15.56
+    },
+    {
+     "type": "line",
+     "cues": "line4",
+     "at": 15.81
+    },
+    {
+     "type": "nod",
+     "at": 15.81,
+     "times": [
+      15.94,
+      16.52,
+      17.08,
+      17.53
+     ],
+     "amp": 6,
+     "brow": 0.35
+    },
+    {
+     "type": "move",
+     "x": 428,
+     "y": 16,
+     "yaw": -30,
+     "at": 16.01
+    },
+    {
+     "type": "move",
+     "x": 455,
+     "y": 0,
+     "yaw": 24,
+     "at": 17.76
+    },
+    {
+     "type": "watch",
+     "target": {
+      "x": 585,
+      "y": -520
+     },
+     "at": 21.482
+    },
+    {
+     "type": "expression",
+     "name": "surprised",
+     "intensity": 1,
+     "duration": 0.4,
+     "at": 21.564
+    },
+    {
+     "type": "nod",
+     "at": 22.74,
+     "times": [
+      24.32
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 23.162
+    },
+    {
+     "type": "move",
+     "yaw": -26,
+     "at": 23.412
+    },
+    {
+     "type": "watch",
+     "target": "minal",
+     "at": 23.822
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 1,
+     "duration": 0.4,
+     "at": 24.01
+    },
+    {
+     "type": "watch",
+     "target": "zayan",
+     "at": 24.758
+    },
+    {
+     "type": "nod",
+     "at": 25.1,
+     "times": [
+      26.68,
+      27.21
+     ],
+     "amp": 7
+    },
+    {
+     "type": "watch",
+     "target": "rasheed",
+     "at": 25.458
+    },
+    {
+     "type": "expression",
+     "name": "happy",
+     "intensity": 1,
+     "duration": 0.4,
+     "at": 26.442
+    },
+    {
+     "type": "watch",
+     "target": {
+      "x": 585,
+      "y": -520
+     },
+     "at": 27.63
+    },
+    {
+     "type": "act",
+     "name": "show",
+     "at": 27.73,
+     "duration": 2.6,
+     "s": "L",
+     "target": {
+      "x": 585,
+      "y": -520
+     }
+    }
+   ]
+  }
+ ]
+}

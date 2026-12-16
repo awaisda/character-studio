@@ -8,6 +8,14 @@
 - New: nine hairstyles (tied, short, long), hoodie, t-shirt, kurta, sneakers; shared in `styles/`, shown with `tools/variants.mjs`.
 - Changed: Sana is a new, original design.
 - New: model sheet with the key expressions large and at video size.
+- New: bodies for a woman, a man and a child (`spec.figure`, `systems/figure.js`), with frock, shalwar, shorts, waistcoat, open cardigan, dupatta, stripes and border (`systems/wardrobe.js`); six more hairstyles.
+- New: six characters from forms: Hania, Daniyal, Dadi Zubaida, Dada Rasheed, Minal, Zayan.
+- New: contact sheets (`tools/contact.mjs`), a check of which expressions look alike when small (`tools/readable.mjs`, `.py`).
+- New: human movement for the new bodies (`systems/human.js`): standing, walking and turning on planted feet, looking at people, gestures on the beats of the voice, nods, hops, manners by age; `tools/motion.mjs` measures it.
+- New: conversation videos with several characters, each with its own voice (`tools/talk.py`, `examples/patang.scene.json`).
+- Fixed: in a scene with several characters, gestures that touch the body used another character's arm length.
+- Fixed: the Urdu question mark did not end a phrase in lip-sync.
+- Fixed for the new bodies only: an old back bent backwards instead of forwards.
 - Fixed: moving hair used another character's hair shape when several characters were loaded.
 - Fixed: sheets named garments and colours that were not drawn.
 

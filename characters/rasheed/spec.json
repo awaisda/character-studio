@@ -1,0 +1,61 @@
+{
+  "id": "rasheed_001",
+  "name": "Dada Rasheed",
+  "version": 2,
+  "style": "style.json",
+  "palette": "palette.json",
+  "landmarks": "landmarks.json",
+  "age": 74,
+  "personality": [
+    "sanjeeda",
+    "bhulakkar",
+    "narm dil"
+  ],
+  "face": {
+    "shape": "long oval, narrow chin",
+    "eyes": "medium",
+    "eyeColour": "grey",
+    "nose": "small anime",
+    "blush": false,
+    "beard": "moustache",
+    "glasses": false,
+    "wrinkles": 1
+  },
+  "hair": {
+    "texture": "straight",
+    "colour": "white",
+    "length": "short",
+    "fringe": "none"
+  },
+  "outfit": {
+    "top": "kurta",
+    "bottom": "shalwar",
+    "over": "waistcoat",
+    "sleeves": "long",
+    "pattern": "plain",
+    "scarf": false,
+    "tie": false,
+    "socks": "ankle",
+    "shoes": "loafers"
+  },
+  "shape": {
+    "height": 0.96,
+    "head": 1.12,
+    "shoulders": 0.95,
+    "weight": 0.92,
+    "bust": 1,
+    "waist": 0.95,
+    "hips": 1,
+    "thighs": 0.95,
+    "arms": 1,
+    "size": 1
+  },
+  "body": "male",
+  "figure": "adult",
+  "stoop": 1,
+  "voice": {
+    "tts": "ur-IN-SalmanNeural",
+    "rate": "-10%",
+    "tone": 0.9
+  }
+}

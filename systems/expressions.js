@@ -26,14 +26,20 @@ export const EXPRESSIONS = {
   suspicious: E(both("eye.open", 0.55), both("eye.lower", 0.45), both("eye.lid", 0.3), { "brow.raise.L": -0.4, "brow.raise.R": 0.3, "gaze.x": 0.6, "mouth.smile.L": -0.2, "mouth.width": 0.75, "mouth.press": 0.5 }),
   excited: E(both("eye.open", 1.3), both("brow.raise", 0.7), both("mouth.smile", 1), { "eye.sparkle": 1.6, "mouth.open": 0.6, "mouth.width": 1.1, "mouth.teethU": 0.6, "mouth.tongue": 0.3, "fx.blush": 0.6 }),
 };
+/** Figures play these three further: on the larger faces the first versions were too close to neutral. */
+export const FIGURE_EXPRESSIONS = {
+  sad: E(both("brow.inner", 1), both("brow.raise", 0.1), both("eye.lid", -0.9), both("eye.open", 0.66), both("eye.lower", 0.15), both("mouth.smile", -1), { "eye.sparkle": 1.2, "mouth.width": 1.25, "gaze.y": 0.5 }),
+  fearful: E(both("eye.open", 1.35), both("brow.inner", 1), both("brow.raise", 0.75), both("mouth.smile", -0.95), { "eye.iris": 0.7, "eye.pupil": 0.6, "mouth.open": 0.34, "mouth.width": 1.4, "mouth.teethU": 0.9, "mouth.teethL": 0.9, "fx.gloom": 0.8, "fx.sweat": 1 }),
+  smug: E(both("eye.open", 0.5), both("eye.lower", 0.45), { "brow.raise.L": 0.95, "brow.raise.R": -0.35, "brow.inner.R": -0.35, "mouth.smile.L": 1, "mouth.smile.R": -0.1, "mouth.width": 1.3, "eye.sparkle": 1.1, "gaze.x": 0.55 }),
+};
 export const EXPRESSION_NAMES = Object.keys(EXPRESSIONS);
 // every key any expression may touch (others stay with lower layers)
 export const FACE_KEYS = [...new Set(Object.values(EXPRESSIONS).flatMap(Object.keys))].filter((k) => !k.startsWith("gaze."));
 export const GAZE_KEYS = ["gaze.x", "gaze.y"];
 
 /** Face parameters for an expression at an intensity (0..1, may exceed 1 slightly). */
-export function expressionParams(name, intensity = 1) {
-  const preset = EXPRESSIONS[name];
+export function expressionParams(name, intensity = 1, figure = false) {
+  const preset = (figure && FIGURE_EXPRESSIONS[name]) || EXPRESSIONS[name];
   if (!preset) throw new Error(`unknown expression "${name}" (have: ${EXPRESSION_NAMES.join(", ")})`);
   const out = {};
   for (const k of FACE_KEYS.concat(GAZE_KEYS)) {

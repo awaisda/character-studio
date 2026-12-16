@@ -19,7 +19,7 @@ for (const s of ["L", "R"]) {
   def(`hand.${s}.roll`, -65, -180, 180); def(`hand.${s}.bend`, 0, -70, 70); def(`hand.${s}.side`, 0, -40, 40);
   def(`hand.${s}.mix`, 1, 0, 1);
   // ankle target: x/z offset from under the hip, y = ankle height above the ground (12 = standing)
-  def(`leg.${s}.x`, s === "L" ? 2 : -2, -200, 200); def(`leg.${s}.y`, 12, 0, 300); def(`leg.${s}.z`, 0, -200, 200);
+  def(`leg.${s}.x`, s === "L" ? 2 : -2, -200, 200); def(`leg.${s}.y`, 12, -60, 300); def(`leg.${s}.z`, 0, -200, 200);
   def(`foot.${s}.pitch`, 0, -60, 60);
   def(`eye.open.${s}`, 1, 0, 1.35); def(`eye.lid.${s}`, 0, -1, 1); def(`eye.lower.${s}`, 0, 0, 1);
   def(`eye.happy.${s}`, 0, 0, 1);

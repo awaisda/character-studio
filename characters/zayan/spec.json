@@ -1,0 +1,60 @@
+{
+  "id": "zayan_001",
+  "name": "Zayan",
+  "version": 2,
+  "style": "style.json",
+  "palette": "palette.json",
+  "landmarks": "landmarks.json",
+  "age": 10,
+  "personality": [
+    "josheela",
+    "jaldbaaz",
+    "dost"
+  ],
+  "face": {
+    "shape": "long oval, narrow chin",
+    "eyes": "medium",
+    "eyeColour": "dark brown",
+    "nose": "small anime",
+    "blush": false,
+    "beard": "none",
+    "glasses": false,
+    "wrinkles": 0
+  },
+  "hair": {
+    "texture": "straight",
+    "colour": "brown",
+    "length": "short",
+    "fringe": "side-swept"
+  },
+  "outfit": {
+    "top": "tshirt",
+    "bottom": "shorts",
+    "over": "none",
+    "sleeves": "short",
+    "pattern": "stripes",
+    "scarf": false,
+    "tie": false,
+    "socks": "ankle",
+    "shoes": "sneakers"
+  },
+  "shape": {
+    "height": 1.01,
+    "head": 1.31,
+    "shoulders": 1,
+    "weight": 0.9,
+    "bust": 0.75,
+    "waist": 1,
+    "hips": 1.02,
+    "thighs": 1.05,
+    "arms": 1.02,
+    "size": 0.8
+  },
+  "body": "male",
+  "figure": "child",
+  "voice": {
+    "tts": "ur-PK-UzmaNeural",
+    "rate": "+4%",
+    "tone": 1.2
+  }
+}

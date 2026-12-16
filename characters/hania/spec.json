@@ -1,0 +1,58 @@
+{
+  "id": "hania_001",
+  "name": "Hania",
+  "version": 2,
+  "style": "style.json",
+  "palette": "palette.json",
+  "landmarks": "landmarks.json",
+  "age": 25,
+  "personality": [
+    "khush mizaj",
+    "tez",
+    "dekh bhaal karne wali"
+  ],
+  "face": {
+    "shape": "oval, soft chin",
+    "eyes": "big",
+    "eyeColour": "brown",
+    "nose": "small anime",
+    "blush": true,
+    "beard": "none",
+    "glasses": false,
+    "wrinkles": 0
+  },
+  "hair": {
+    "texture": "straight",
+    "colour": "dark brown",
+    "length": "chest",
+    "fringe": "side-swept"
+  },
+  "outfit": {
+    "top": "kurta",
+    "bottom": "pants",
+    "over": "none",
+    "sleeves": "long",
+    "pattern": "border",
+    "scarf": true,
+    "tie": false,
+    "socks": "ankle",
+    "shoes": "loafers"
+  },
+  "shape": {
+    "height": 1,
+    "head": 1.13,
+    "shoulders": 1,
+    "weight": 0.9,
+    "bust": 0.75,
+    "waist": 0.95,
+    "hips": 1,
+    "thighs": 1,
+    "arms": 1,
+    "size": 0.97
+  },
+  "body": "female",
+  "figure": "adult",
+  "voice": {
+    "tts": "ur-PK-UzmaNeural"
+  }
+}
